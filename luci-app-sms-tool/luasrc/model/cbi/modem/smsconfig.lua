@@ -97,9 +97,11 @@ local active_store_dir = resolve_store_dir()
 local initial_aliases_raw = (fs.readfile(active_store_dir .. "/card_aliases.user") or ""):gsub("\r\n", "\n")
 local migrated_this_pass = false
 
-local led = tostring(uci:get("sms_tool", "general", "smsled"))
-local dsled = tostring(uci:get("sms_tool", "general", "ledtype"))
-local ledtime = tostring(uci:get("sms_tool", "general", "checktime"))
+local led = uci:get("sms_tool", "general", "smsled") or ""
+local dsled = tostring(uci:get("sms_tool", "general", "ledtype") or "")
+local ledtime = tostring(uci:get("sms_tool", "general", "checktime") or "")
+local initial_lednotify = tostring(uci:get("sms_tool", "general", "lednotify") or "0")
+local lednotify_handled = false
 
 local m
 local s
@@ -111,15 +113,17 @@ local try_devices4 = nixio.fs.glob("/dev/tty[A-Z][A-Z]*")
 local try_leds = nixio.fs.glob("/sys/class/leds/*")
 
 
-local devv = tostring(uci:get("sms_tool", "general", "readport"))
+local devv = uci:get("sms_tool", "general", "readport") or ""
 
 local smsmem = tostring(uci:get("sms_tool", "general", "storage") or "LOCAL")
 
 local statusb
 if smsmem == "LOCAL" then
 	statusb = luci.util.exec("/usr/bin/sms_local_store status 2>/dev/null")
-else
+elseif devv ~= "" then
 	statusb = luci.util.exec("sms_tool -s".. smsmem .. " -d ".. devv .. " status 2>/dev/null")
+else
+	statusb = ""
 end
 
 local smscount = statusb:match("used:%s*(%d+)") or "0"
@@ -425,25 +429,31 @@ local uw = s:taboption(this_tabb, Flag, "lednotify", translate("Notify new messa
 uw.rmempty = false
 
 function uw.write(self, section, value)
-if devv ~= nil or devv ~= '' then
-if ( smscount ~= nil and led ~= nil ) then
-    if value == '1' then
-
-       luci.sys.call("echo " .. smscount .. " > /etc/config/sms_count")
-	luci.sys.call("uci set sms_tool.general.lednotify=" .. 1 .. ";/etc/init.d/smsled enable;/etc/init.d/smsled start")
-	luci.sys.call("/sbin/cronsync.sh")
-
-    elseif value == '0' then
-       luci.sys.call("uci set sms_tool.general.lednotify=" .. 0 .. ";/etc/init.d/smsled stop;/etc/init.d/smsled disable")
-	    if dsled == 'D' then
-		luci.sys.call("echo 0 > '/sys/class/leds/" .. led .. "/brightness'")
-	    end
-	luci.sys.call("/sbin/cronsync.sh")
-
-    end
-return Flag.write(self, section ,value)
-  end
-end
+	local res = Flag.write(self, section, value)
+	if lednotify_handled or tostring(value or "0") == initial_lednotify then
+		return res
+	end
+	lednotify_handled = true
+	if devv ~= "" and smscount ~= nil then
+		local cur_led = m.uci:get("sms_tool", "general", "smsled") or led
+		local cur_dsled = tostring(m.uci:get("sms_tool", "general", "ledtype") or dsled)
+		local cur_prestart = tostring(m.uci:get("sms_tool", "general", "prestart") or "6"):match("^%d+$") or "6"
+		if value == "1" then
+			fs.writefile("/etc/config/sms_count", tostring(smscount) .. "\n")
+			luci.sys.call("/etc/init.d/smsled enable;/etc/init.d/smsled start")
+			luci.sys.call("/sbin/cronsync.sh 1 " .. cur_prestart)
+		elseif value == "0" then
+			luci.sys.call("/etc/init.d/smsled stop;/etc/init.d/smsled disable")
+			if cur_dsled == "D" and cur_led ~= "" and not cur_led:find("/", 1, true) and not cur_led:find("..", 1, true) then
+				local bpath = "/sys/class/leds/" .. cur_led .. "/brightness"
+				if fs.access(bpath) then
+					fs.writefile(bpath, "0\n")
+				end
+			end
+			luci.sys.call("/sbin/cronsync.sh 0")
+		end
+	end
+	return res
 end
 
 local time = s:taboption(this_tabb, Value, "checktime", translate("Check inbox every minute(s)"), translate("Specify how many minutes you want your inbox to be checked."))
