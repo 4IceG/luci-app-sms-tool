@@ -4,13 +4,14 @@
 		"read": {
 			"file": {
 				"/usr/bin/sms_tool *": [ "exec" ],
+				"/usr/bin/sms_local_store *": [ "exec" ]
 			},
 			"uci": [ "sms_tool" ]
 		},
 		"write": {
 			"file": {
 				"/usr/bin/sms_tool *": [ "exec" ],
-
+				"/usr/bin/sms_local_store *": [ "exec" ]
 			},
 			"uci": [ "sms_tool" ]
 		}

@@ -1,7 +1,7 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
-"Language: pl\n"
+"Language: ru\n"
 "Last-Translator: alextuldi - From OpenWrt forum\n"
 
 msgid "SMS Messages"
@@ -291,3 +291,483 @@ msgstr "Нет"
 
 msgid "Yes"
 msgstr "Да"
+
+msgid "Forwarding Rules"
+msgstr "Правила пересылки"
+
+msgid "Router local storage"
+msgstr "Локальное хранилище роутера"
+
+msgid "Local Archive Directory"
+msgstr "Каталог локального архива"
+
+msgid "Directory for local SMS persistence on the router. Default is '/etc/sms_store'; you can move it to external storage (e.g. '/mnt/mmcblk1p1/sms_store'). Clicking 'Save & Apply' safely migrates existing per-SIM archives and aliases across filesystems, keeping the old data and configuration intact on failure."
+msgstr "Каталог для локального хранения SMS на роутере. По умолчанию '/etc/sms_store'; можно перенести на внешний накопитель (например, '/mnt/mmcblk1p1/sms_store'). Нажатие «Сохранить и применить» безопасно перенесет архивы SIM-карт и псевдонимы между файловыми системами, сохранив старые данные и настройки при ошибке."
+
+msgid "Local archive migration failed:"
+msgstr "Ошибка миграции локального архива:"
+
+msgid "Primary key used to split per-SIM local archive files"
+msgstr "Основной ключ для разделения локальных файлов архива по SIM-картам"
+
+msgid "One entry per line: 'ICCID(or card_id);Phone or label', saved to"
+msgstr "Одна запись на строку: 'ICCID(или card_id);Номер или метка', сохраняется в"
+
+msgid "Useful for labeling SIM cards without a stored MSISDN."
+msgstr "Удобно для маркировки SIM-карт без записанного номера MSISDN."
+
+msgid "Per-SIM Storage Key"
+msgstr "Ключ разделения хранилища SIM"
+
+msgid "By SIM ICCID (recommended, unique)"
+msgstr "По ICCID SIM-карты (рекомендуется, уникально)"
+
+msgid "Prefer phone number (fallback to ICCID)"
+msgstr "Предпочитать номер телефона (резерв — ICCID)"
+
+msgid "By active APN (fallback to ICCID)"
+msgstr "По активному APN (резерв — ICCID)"
+
+msgid "Default Inbox View"
+msgstr "Вид входящих по умолчанию"
+
+msgid "Default filter when opening Received Messages: active SIM only or all SIMs combined."
+msgstr "Фильтр по умолчанию при открытии «Полученные сообщения»: только активная SIM-карта или все карты вместе."
+
+msgid "Currently inserted SIM"
+msgstr "Текущая вставленная SIM-карта"
+
+msgid "All SIMs combined"
+msgstr "Все SIM-карты вместе"
+
+msgid "SIM Card Aliases"
+msgstr "Псевдонимы SIM-карт"
+
+msgid "Merge algorithm"
+msgstr "Алгоритм объединения"
+
+msgid "Simple (merge without sorting)"
+msgstr "Простой (объединение без сортировки)"
+
+msgid "Advanced (merges with sorting)"
+msgstr "Расширенный (объединение с сортировкой)"
+
+msgid "Direction of message merging"
+msgstr "Направление объединения сообщений"
+
+msgid "From beginning to end"
+msgstr "От начала к концу"
+
+msgid "From end to beginning"
+msgstr "От конца к началу"
+
+msgid "Enable SMS Forwarding"
+msgstr "Включить пересылку SMS"
+
+msgid "Forward newly received SMS to the target number configured for the active SIM (matched by ICCID). Disabled by default; enabling only forwards new incoming messages, not existing history."
+msgstr "Пересылать новые входящие SMS на целевой номер, заданный для активной SIM-карты (сопоставление по ICCID). По умолчанию отключено; включение пересылает только новые сообщения, без истории."
+
+msgid "Use Forwarding Template"
+msgstr "Использовать шаблон пересылки"
+
+msgid "When enabled, wrap forwarded messages with the template below. Disable to forward the original message body directly (useful for diagnosing carrier content filtering)."
+msgstr "Если включено, пересылаемые сообщения оформляются по шаблону ниже. Отключите, чтобы пересылать исходный текст напрямую (полезно для диагностики фильтрации контента оператором)."
+
+msgid "Forwarding Template"
+msgstr "Шаблон пересылки"
+
+msgid "Placeholders: {card} alias, {sender} sender, {content} body, {time} timestamp, {index} local index, {iccid} ICCID. Default:"
+msgstr "Подстановки: {card} псевдоним, {sender} отправитель, {content} текст, {time} время, {index} локальный индекс, {iccid} ICCID. По умолчанию:"
+
+msgid "Forwarding Send Port"
+msgstr "Порт отправки для пересылки"
+
+msgid "Leave empty to reuse the sending port configured in SMS Settings (sendport)."
+msgstr "Оставьте пустым, чтобы использовать порт отправки из настроек SMS (sendport)."
+
+msgid "Forwarding Scope"
+msgstr "Область пересылки"
+
+msgid "Active SIM only: forward only messages belonging to the currently inserted SIM (recommended to avoid sending Card A messages over Card B)."
+msgstr "Только активная SIM: пересылать только сообщения текущей вставленной SIM-карты (рекомендуется, чтобы не отправлять SMS карты A через карту B)."
+
+msgid "Currently inserted SIM only"
+msgstr "Только текущая вставленная SIM-карта"
+
+msgid "Pending messages from all SIMs"
+msgstr "Ожидающие сообщения со всех SIM-карт"
+
+msgid "Long SMS Handling"
+msgstr "Обработка длинных SMS"
+
+msgid "truncate = merge and truncate to a single SMS (default); split = send as multipart SMS; skip = do not forward."
+msgstr "truncate = объединить и обрезать до одного SMS (по умолчанию); split = отправить составным SMS; skip = не пересылать."
+
+msgid "Truncate to single SMS"
+msgstr "Обрезать до одного SMS"
+
+msgid "Split into multipart SMS (multi-part billing)"
+msgstr "Разбить на составное SMS (тарификация за каждую часть)"
+
+msgid "Skip long messages"
+msgstr "Пропускать длинные сообщения"
+
+msgid "Max Parts per Long SMS"
+msgstr "Макс. частей длинного SMS"
+
+msgid "Maximum SMS parts per logical message in split mode (excess is truncated to cap costs). Default: 6."
+msgstr "Максимум частей SMS на одно сообщение в режиме разбивки (излишек обрезается для ограничения расходов). По умолчанию: 6."
+
+msgid "Max Messages per Run"
+msgstr "Макс. сообщений за цикл"
+
+msgid "Maximum messages forwarded per sync cycle (per minute) to limit lock duration and cost. Default: 3."
+msgstr "Максимум сообщений, пересылаемых за один цикл синхронизации (в минуту), для ограничения времени блокировки и затрат. По умолчанию: 3."
+
+msgid "Hourly Limit"
+msgstr "Часовой лимит"
+
+msgid "Maximum forwarded messages per hour (0 = unlimited). Default: 30."
+msgstr "Максимум пересылаемых сообщений в час (0 = без ограничений). По умолчанию: 30."
+
+msgid "Min Send Interval (s)"
+msgstr "Мин. интервал отправки (с)"
+
+msgid "Minimum delay in seconds between forwarded messages. Default: 3."
+msgstr "Минимальная задержка в секундах между пересылаемыми сообщениями. По умолчанию: 3."
+
+msgid "Max Retry Attempts"
+msgstr "Макс. число попыток"
+
+msgid "Maximum send attempts including the first try. Default: 3. Partially sent multipart messages are never auto-retried to avoid duplicate billing."
+msgstr "Максимум попыток отправки, включая первую. По умолчанию: 3. Частично отправленные составные SMS не повторяются автоматически во избежание двойной оплаты."
+
+msgid "Retry Backoff Base (s)"
+msgstr "Базовая задержка повтора (с)"
+
+msgid "Exponential backoff: retry n waits backoff * 2^(n-1) seconds. Default: 120."
+msgstr "Экспоненциальная задержка: повтор n ждет backoff * 2^(n-1) секунд. По умолчанию: 120."
+
+msgid "Multipart Merge Wait (s)"
+msgstr "Ожидание сборки частей (с)"
+
+msgid "Maximum seconds to wait for remaining UDH parts before forwarding whatever parts have arrived. Default: 180."
+msgstr "Максимальное время ожидания оставшихся частей UDH (в секундах) перед отправкой уже полученных фрагментов. По умолчанию: 180."
+
+msgid "Additional Own Numbers"
+msgstr "Дополнительные свои номера"
+
+msgid "Comma-separated numbers used for loop detection (prevents re-forwarding echoed messages)."
+msgstr "Номера через запятую для защиты от зацикливания (предотвращает повторную пересылку возвращенных сообщений)."
+
+msgid "Sender Allowlist"
+msgstr "Белый список отправителей"
+
+msgid "Comma-separated keywords; when non-empty, only messages whose sender matches at least one keyword are forwarded."
+msgstr "Ключевые слова через запятую; если список не пуст, пересылаются только сообщения, отправитель которых содержит хотя бы одно слово."
+
+msgid "Sender Blocklist"
+msgstr "Черный список отправителей"
+
+msgid "Comma-separated keywords; messages whose sender matches any keyword are never forwarded."
+msgstr "Ключевые слова через запятую; сообщения от отправителей, содержащих любое из этих слов, никогда не пересылаются."
+
+msgid "Dry-Run Mode"
+msgstr "Тестовый режим (без отправки)"
+
+msgid "Log forwarding actions without actually sending SMS; useful for testing rules and templates."
+msgstr "Записывать действия пересылки в журнал без реальной отправки SMS; удобно для проверки правил и шаблонов."
+
+msgid "Forwarding Status"
+msgstr "Статус пересылки"
+
+msgid "(Unable to read forwarding status)"
+msgstr "(Не удалось прочитать статус пересылки)"
+
+msgid "Retry Failed"
+msgstr "Повторить неудачные"
+
+msgid "Re-queue failed forwarding entries and attempt immediately (up to 2 per click; remaining entries are handled by cron to avoid web timeout)."
+msgstr "Вернуть неудачные записи в очередь и повторить немедленно (до 2 за нажатие; остальные обработает cron во избежание тайм-аута страницы)."
+
+msgid "Retry Failed Forwards"
+msgstr "Повторить неудачные пересылки"
+
+msgid "Forward retry result:"
+msgstr "Результат повтора пересылки:"
+
+msgid "no output"
+msgstr "нет вывода"
+
+msgid "Leave empty to disable forwarding for this SIM; saved to section"
+msgstr "Оставьте пустым, чтобы отключить пересылку для этой SIM-карты; сохраняется в секции"
+
+msgid "If 'Add Prefix to Phone Number' is enabled in SMS Settings, the configured country prefix is automatically prepended when forwarding non-short numbers without a prefix."
+msgstr "Если в разделе «Настройки SMS» включена опция «Добавить префикс к номеру телефона», настроенный код страны автоматически добавляется при пересылке некоротких номеров без префикса."
+
+msgid "(Currently disabled in UCI with enabled='0'; saving a number will re-enable it)"
+msgstr "(Сейчас отключено в UCI параметром enabled='0'; сохранение номера снова включит правило)"
+
+msgid "Target phone number"
+msgstr "Целевой номер телефона"
+
+msgid "Invalid phone number (expected 5-20 digits, optional leading '+')"
+msgstr "Неверный номер телефона (требуется 5-20 цифр, допускается '+' в начале)"
+
+msgid "Active SIM"
+msgstr "Активная SIM"
+
+msgid "Active SIM (not detected)"
+msgstr "Активная SIM (не обнаружена)"
+
+msgid "total"
+msgstr "всего"
+
+msgid "View by single SIM"
+msgstr "Просмотр по одной SIM-карте"
+
+msgid "Active"
+msgstr "Активная"
+
+msgid "All SIMs"
+msgstr "Все SIM"
+
+msgid "Target"
+msgstr "Получатель"
+
+msgid "Sent"
+msgstr "Отправлено"
+
+msgid "Pending"
+msgstr "Ожидает"
+
+msgid "Failed"
+msgstr "Ошибка"
+
+msgid "Configure forwarding"
+msgstr "Настроить пересылку"
+
+msgid "Warning: The partition for local archive directory"
+msgstr "Предупреждение: раздел для каталога локального архива"
+
+msgid "is not mounted. Historical messages cannot be loaded; new incoming SMS remain in modem memory until mounted."
+msgstr "не смонтирован. Исторические сообщения недоступны; новые входящие SMS останутся в памяти модема до монтирования."
+
+msgid "Forwarded"
+msgstr "Переслано"
+
+msgid "Retry"
+msgstr "Повтор"
+
+msgid "Sending"
+msgstr "Отправка"
+
+msgid "Dry-run"
+msgstr "Тест"
+
+msgid "Skipped"
+msgstr "Пропущено"
+
+msgid "Delete ALL local SMS across ALL SIM cards?"
+msgstr "Удалить ВСЕ локальные SMS со ВСЕХ SIM-карт?"
+
+msgid "Delete ALL local SMS for the currently selected SIM card? (Other SIM cards will not be affected)"
+msgstr "Удалить ВСЕ локальные SMS для выбранной SIM-карты? (Другие SIM-карты не будут затронуты)"
+
+msgid "SIM Card Filter"
+msgstr "Фильтр SIM-карт"
+
+msgid "SMS Forwarding"
+msgstr "Пересылка SMS"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Phone/Modem failure."
+msgstr "Сбой телефона/модема."
+
+msgid "No connection to phone."
+msgstr "Нет соединения с телефоном."
+
+msgid "Phone/Modem adapter link reserved."
+msgstr "Канал адаптера телефона/модема зарезервирован."
+
+msgid "Operation not allowed."
+msgstr "Операция не разрешена."
+
+msgid "Operation not supported."
+msgstr "Операция не поддерживается."
+
+msgid "PH_SIM PIN required."
+msgstr "Требуется PH_SIM PIN."
+
+msgid "PH_FSIM PIN required."
+msgstr "Требуется PH_FSIM PIN."
+
+msgid "PH_FSIM PUK required."
+msgstr "Требуется PH_FSIM PUK."
+
+msgid "SIM not inserted."
+msgstr "SIM-карта не вставлена."
+
+msgid "SIM PIN required."
+msgstr "Требуется PIN-код SIM-карты."
+
+msgid "SIM PUK required."
+msgstr "Требуется PUK-код SIM-карты."
+
+msgid "SIM failure."
+msgstr "Сбой SIM-карты."
+
+msgid "SIM busy."
+msgstr "SIM-карта занята."
+
+msgid "SIM wrong."
+msgstr "Неверная SIM-карта."
+
+msgid "Incorrect password."
+msgstr "Неверный пароль."
+
+msgid "SIM PIN2 required."
+msgstr "Требуется PIN2-код SIM-карты."
+
+msgid "SIM PUK2 required."
+msgstr "Требуется PUK2-код SIM-карты."
+
+msgid "Memory full."
+msgstr "Память заполнена."
+
+msgid "Invalid index."
+msgstr "Неверный индекс."
+
+msgid "Not found."
+msgstr "Не найдено."
+
+msgid "Memory failure."
+msgstr "Сбой памяти."
+
+msgid "Text string too long."
+msgstr "Текстовая строка слишком длинная."
+
+msgid "Invalid characters in text string."
+msgstr "Недопустимые символы в текстовой строке."
+
+msgid "Dial string too long."
+msgstr "Строка набора слишком длинная."
+
+msgid "Invalid characters in dial string."
+msgstr "Недопустимые символы в строке набора."
+
+msgid "No network service."
+msgstr "Нет обслуживания сети."
+
+msgid "Network timeout."
+msgstr "Тайм-аут сети."
+
+msgid "Network not allowed, emergency calls only."
+msgstr "Сеть запрещена, только экстренные вызовы."
+
+msgid "Network personalization PIN required."
+msgstr "Требуется PIN персонализации сети."
+
+msgid "Network personalization PUK required."
+msgstr "Требуется PUK персонализации сети."
+
+msgid "Network subset personalization PIN required."
+msgstr "Требуется PIN персонализации подсети."
+
+msgid "Network subset personalization PUK required."
+msgstr "Требуется PUK персонализации подсети."
+
+msgid "Service provider personalization PIN required."
+msgstr "Требуется PIN персонализации поставщика услуг."
+
+msgid "Service provider personalization PUK required."
+msgstr "Требуется PUK персонализации поставщика услуг."
+
+msgid "Corporate personalization PIN required."
+msgstr "Требуется корпоративный PIN персонализации."
+
+msgid "Corporate personalization PUK required."
+msgstr "Требуется корпоративный PUK персонализации."
+
+msgid "PH-SIM PUK required."
+msgstr "Требуется PH-SIM PUK."
+
+msgid "Unknown error."
+msgstr "Неизвестная ошибка."
+
+msgid "Illegal MS."
+msgstr "Недопустимая мобильная станция (MS)."
+
+msgid "Illegal ME."
+msgstr "Недопустимое мобильное оборудование (ME)."
+
+msgid "GPRS services not allowed."
+msgstr "Услуги GPRS не разрешены."
+
+msgid "PLMN not allowed."
+msgstr "Сеть PLMN не разрешена."
+
+msgid "Location area not allowed."
+msgstr "Область местоположения не разрешена."
+
+msgid "Roaming not allowed in this location area."
+msgstr "Роуминг в этой области местоположения запрещен."
+
+msgid "Operation temporary not allowed."
+msgstr "Операция временно не разрешена."
+
+msgid "Service operation not supported."
+msgstr "Операция службы не поддерживается."
+
+msgid "Requested service option not subscribed."
+msgstr "Запрошенная услуга не подключена."
+
+msgid "Service option temporary out of order."
+msgstr "Услуга временно недоступна."
+
+msgid "Unspecified GPRS error."
+msgstr "Неуточненная ошибка GPRS."
+
+msgid "PDP authentication failure."
+msgstr "Ошибка аутентификации PDP."
+
+msgid "Invalid mobile class."
+msgstr "Недопустимый класс мобильного устройства."
+
+msgid "Operation temporarily not allowed."
+msgstr "Операция временно не разрешена."
+
+msgid "Call barred."
+msgstr "Вызов запрещен."
+
+msgid "Phone/Modem is busy."
+msgstr "Телефон/модем занят."
+
+msgid "User abort."
+msgstr "Прервано пользователем."
+
+msgid "Invalid dial string."
+msgstr "Неверная строка набора."
+
+msgid "SS not executed."
+msgstr "Дополнительная услуга (SS) не выполнена."
+
+msgid "SIM Blocked."
+msgstr "SIM-карта заблокирована."
+
+msgid "Invalid block."
+msgstr "Недопустимый блок."
+
+msgid "Please wait, and retry your selection later (Specific Modem Sierra)."
+msgstr "Пожалуйста, подождите и повторите выбор позже (модем Sierra)."
+
+msgid "Location update failure – emergency calls only (Specific Modem Sierra)."
+msgstr "Ошибка обновления местоположения – только экстренные вызовы (модем Sierra)."
+
+msgid "Selection failure – emergency calls only (Specific Modem Sierra)."
+msgstr "Ошибка выбора сети – только экстренные вызовы (модем Sierra)."
+
+msgid "SIM powered down."
+msgstr "Питание SIM-карты отключено."

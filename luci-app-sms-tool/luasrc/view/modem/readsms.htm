@@ -7,24 +7,96 @@
 	local uci = require "luci.model.uci".cursor()
 
 	local devv = tostring(uci:get("sms_tool", "general", "readport"))
-	local smsmem = tostring(uci:get("sms_tool", "general", "storage"))
-	local sms = tostring(luci.sys.exec("sms_tool -s" .. smsmem .. " -d " .. devv .. " -f '%Y-%m-%d %H:%M' -j recv 2>/dev/null"))
-	local smsmer = tostring(uci:get("sms_tool", "general", "mergesms"))
-	local directx = tostring(uci:get("sms_tool", "general", "direction"))
-	local algox = tostring(uci:get("sms_tool", "general", "algorithm"))
-	local smscuta = string.sub (sms, 8)
-	local smscut = smscuta:sub(1, #smscuta - 2)
-	local statusb = luci.util.exec("sms_tool -s" .. smsmem .. " -d ".. devv .. " status")
-	local all = statusb:match('[^: ]+$')
+	local smsmem = tostring(uci:get("sms_tool", "general", "storage") or "LOCAL")
+	local store_dir = tostring(uci:get("sms_tool", "general", "store_dir") or "/etc/sms_store"):gsub("^%s+", ""):gsub("%s+$", ""):gsub("/+$", "")
+	local bad_store = {
+		["/"]=true, ["/bin"]=true, ["/sbin"]=true, ["/usr"]=true, ["/lib"]=true,
+		["/dev"]=true, ["/proc"]=true, ["/sys"]=true, ["/rom"]=true, ["/overlay"]=true,
+		["/etc"]=true, ["/tmp"]=true, ["/var"]=true, ["/mnt"]=true, ["/media"]=true
+	}
+	local bad_prefix = { "/bin", "/sbin", "/usr", "/lib", "/dev", "/proc", "/sys", "/rom", "/overlay" }
+	local store_ok = store_dir:match("^/[%w%._%-/]+$") and not store_dir:find("//", 1, true) and not bad_store[store_dir] and #store_dir <= 180
+	if store_ok then
+		for seg in store_dir:gmatch("[^/]+") do
+			if seg == "." or seg == ".." then store_ok = false; break end
+		end
+	end
+	if store_ok then
+		for _, pfx in ipairs(bad_prefix) do
+			if store_dir == pfx or store_dir:sub(1, #pfx + 1) == pfx .. "/" then store_ok = false; break end
+		end
+	end
+	if not store_ok then
+		store_dir = "/etc/sms_store"
+	end
+	local card_filter = http.formvalue("card")
+	if type(card_filter) ~= "string" or not card_filter:match("^[%w_%-]+$") then
+		card_filter = tostring(uci:get("sms_tool", "general", "default_card_view") or "current")
+		if not card_filter:match("^[%w_%-]+$") then
+			card_filter = "current"
+		end
+	end
+	local sms
+	local statusb
+	local cards_json = "{}"
+	if smsmem == "LOCAL" then
+		sms = tostring(luci.sys.exec("/usr/bin/sms_local_store recv --sync --with-fwd --card " .. card_filter .. " 2>/dev/null"))
+		statusb = luci.util.exec("/usr/bin/sms_local_store status --card " .. card_filter .. " 2>/dev/null")
+		cards_json = tostring(luci.sys.exec("/usr/bin/sms_local_store cards 2>/dev/null")):gsub("^%s+", ""):gsub("%s+$", "")
+		if cards_json == "" then
+			cards_json = "{}"
+		end
+	else
+		sms = tostring(luci.sys.exec("sms_tool -s" .. smsmem .. " -d " .. devv .. " -f '%Y-%m-%d %H:%M' -j recv 2>/dev/null"))
+		statusb = luci.util.exec("sms_tool -s" .. smsmem .. " -d ".. devv .. " status 2>/dev/null")
+	end
+	local smsmer = tostring(uci:get("sms_tool", "general", "mergesms") or "0")
+	local directx = tostring(uci:get("sms_tool", "general", "direction") or "Start")
+	local algox = tostring(uci:get("sms_tool", "general", "algorithm") or "Simple")
+	local trimmed = sms:gsub("^%s+", ""):gsub("%s+$", "")
+	local smscut = trimmed:match('^%{"msg":(.*)%}$')
+	if not smscut or smscut == "" then
+		smscut = "[]"
+	end
+	local all = statusb:match("total:%s*(%d+)") or statusb:match('[^: ]+$') or "100"
+	all = all:match("(%d+)") or "100"
 	local location = ""
 
 	local l = string.sub (statusb, 15, 16)
-	if l == "SM" then
-      		location = translate("SIM card")
- 	end
-	if l == "ME" then
-      		location = translate("Modem memory")
- 	end
+	if smsmem == "LOCAL" or l == "LO" then
+		location = translate("Router local storage") .. " (" .. store_dir .. "/cards/)"
+	elseif l == "SM" then
+		location = translate("SIM card")
+	elseif l == "ME" then
+		location = translate("Modem memory")
+	end
+	local jsonc = require "luci.jsonc"
+	local i18n_json = jsonc.stringify({
+		active_sim = translate("Active SIM"),
+		active_sim_missing = translate("Active SIM (not detected)"),
+		all_sims_combined = translate("All SIMs combined"),
+		total = translate("total"),
+		view_by_single_sim = translate("View by single SIM"),
+		active_tag = translate("Active"),
+		local_storage = translate("Router local storage"),
+		all_sims = translate("All SIMs"),
+		target = translate("Target"),
+		sent = translate("Sent"),
+		pending = translate("Pending"),
+		failed = translate("Failed"),
+		configure_forwarding = translate("Configure forwarding"),
+		storage_warn_prefix = translate("Warning: The partition for local archive directory"),
+		storage_warn_suffix = translate("is not mounted. Historical messages cannot be loaded; new incoming SMS remain in modem memory until mounted."),
+		fwd_sent = translate("Forwarded"),
+		fwd_failed = translate("Failed"),
+		fwd_pending = translate("Pending"),
+		fwd_retry = translate("Retry"),
+		fwd_inflight = translate("Sending"),
+		fwd_dryrun = translate("Dry-run"),
+		fwd_skipped = translate("Skipped"),
+		confirm_delete_all_sims = translate("Delete ALL local SMS across ALL SIM cards?"),
+		confirm_delete_one_sim = translate("Delete ALL local SMS for the currently selected SIM card? (Other SIM cards will not be affected)")
+	})
 -%>
 	
 <%+header%>
@@ -58,13 +130,172 @@ td input[type="checkbox"] {
 
 tr:nth-child(odd) {background-color: var(--background-color-medium)}
 
+.sms-card-badge {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.3;
+  padding: 1px 5px;
+  margin-bottom: 3px;
+  border-radius: 3px;
+  background-color: var(--border-color-medium);
+}
+
+.sms-fwd-badge {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.3;
+  padding: 1px 5px;
+  margin-top: 3px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+.sms-fwd-sent { background: rgba(42,157,100,0.16); color: #1f7a4c; }
+.sms-fwd-failed { background: rgba(217,83,79,0.16); color: #c0392b; }
+.sms-fwd-pending, .sms-fwd-retry, .sms-fwd-inflight { background: rgba(230,159,0,0.18); color: #9a6500; }
+.sms-fwd-dryrun { background: rgba(52,152,219,0.16); color: #1f6fa8; }
+.sms-fwd-skipped { background: var(--border-color-medium); color: inherit; opacity: 0.8; }
+
 </style>
 
 <script type="text/javascript">//<![CDATA[
 
+	var smsStorageMode = "<%=smsmem%>";
+	var currentCardFilter = "<%=card_filter%>";
+	var storeDir = "<%=store_dir%>";
+	var cardsInfo = <%=cards_json%>;
+	var I18N = <%=i18n_json%>;
+
+	function buildCardQuery() {
+		if (smsStorageMode !== 'LOCAL') return '';
+		return '?card=' + encodeURIComponent(currentCardFilter);
+	}
+
+	function onCardFilterChange(val) {
+		window.location.href = window.location.pathname + '?card=' + encodeURIComponent(val);
+	}
+
+	function initCardFilterUI() {
+		if (smsStorageMode !== 'LOCAL') return;
+		var sel = document.getElementById('cardFilter');
+		var locEl = document.getElementById('storeLocation');
+		if (!sel) return;
+
+		var cards = (cardsInfo && Array.isArray(cardsInfo.cards)) ? cardsInfo.cards : [];
+		var curId = (cardsInfo && cardsInfo.current_card) ? cardsInfo.current_card : '';
+		var curCard = null;
+		var selectedCardObj = null;
+		for (var i = 0; i < cards.length; i++) {
+			if (cards[i].card_id === curId) curCard = cards[i];
+			if (cards[i].card_id === currentCardFilter) selectedCardObj = cards[i];
+		}
+
+		sel.innerHTML = '';
+
+		function formatCardOptionText(c, prefix) {
+			var txt = (prefix || '') + c.label + ' (' + c.count + ')';
+			if (c.forward && c.forward.enabled && c.forward.target) {
+				txt += ' -> ' + c.forward.target;
+			}
+			return txt;
+		}
+
+		var optCur = document.createElement('option');
+		optCur.value = 'current';
+		optCur.textContent = curCard
+			? formatCardOptionText(curCard, I18N.active_sim + ': ')
+			: I18N.active_sim_missing;
+		sel.appendChild(optCur);
+
+		var optAll = document.createElement('option');
+		optAll.value = 'all';
+		var totalCnt = (cardsInfo && typeof cardsInfo.total_count === 'number') ? cardsInfo.total_count : 0;
+		optAll.textContent = I18N.all_sims_combined + ' (' + I18N.total + ' ' + totalCnt + ')';
+		sel.appendChild(optAll);
+
+		if (cards.length > 0) {
+			var grp = document.createElement('optgroup');
+			grp.label = I18N.view_by_single_sim;
+			for (var j = 0; j < cards.length; j++) {
+				var c = cards[j];
+				var opt = document.createElement('option');
+				opt.value = c.card_id;
+				opt.textContent = formatCardOptionText(c, c.is_current ? ('[' + I18N.active_tag + '] ') : '');
+				grp.appendChild(opt);
+			}
+			sel.appendChild(grp);
+		}
+
+		sel.value = currentCardFilter;
+		if (sel.value !== currentCardFilter) {
+			sel.value = 'current';
+			currentCardFilter = 'current';
+		}
+
+		if (locEl) {
+			var baseDir = (cardsInfo && cardsInfo.store_dir) ? cardsInfo.store_dir : storeDir;
+			if (currentCardFilter === 'all') {
+				locEl.textContent = I18N.local_storage + ' (' + baseDir + '/cards/*.json - ' + I18N.all_sims + ')';
+			} else if (currentCardFilter === 'current' && curCard && curCard.file) {
+				locEl.textContent = I18N.local_storage + ' (' + curCard.file + ')';
+			} else if (selectedCardObj && selectedCardObj.file) {
+				locEl.textContent = I18N.local_storage + ' (' + selectedCardObj.file + ')';
+			}
+		}
+
+		var fwdRow = document.getElementById('fwdSummaryRow');
+		var fwdEl = document.getElementById('fwdSummaryText');
+		if (fwdRow && fwdEl) {
+			var scopeCards = [];
+			if (currentCardFilter === 'all') {
+				scopeCards = cards;
+			} else if (currentCardFilter === 'current') {
+				if (curCard) scopeCards = [curCard];
+			} else if (selectedCardObj) {
+				scopeCards = [selectedCardObj];
+			}
+			var fwdSent = 0, fwdPend = 0, fwdFail = 0, targets = [];
+			for (var k = 0; k < scopeCards.length; k++) {
+				var f = scopeCards[k].forward;
+				if (!f) continue;
+				fwdSent += Number(f.sent) || 0;
+				fwdPend += Number(f.pending) || 0;
+				fwdFail += Number(f.failed) || 0;
+				if (f.enabled && f.target) {
+					targets.push(scopeCards.length > 1 ? (scopeCards[k].badge + ' -> ' + f.target) : ('-> ' + f.target));
+				}
+			}
+			if (targets.length > 0 || fwdSent > 0 || fwdPend > 0 || fwdFail > 0) {
+				var parts = [];
+				if (targets.length > 0) parts.push(I18N.target + ': ' + targets.join('; '));
+				parts.push(I18N.sent + ' ' + fwdSent + ' / ' + I18N.pending + ' ' + fwdPend + ' / ' + I18N.failed + ' ' + fwdFail);
+				fwdEl.textContent = parts.join('  |  ') + '  ';
+				var cfgLink = document.createElement('a');
+				cfgLink.href = '<%=luci.dispatcher.build_url("admin", "modem", "sms", "smsconfig")%>';
+				cfgLink.textContent = I18N.configure_forwarding;
+				fwdEl.appendChild(cfgLink);
+				fwdRow.style.display = '';
+			} else {
+				fwdRow.style.display = 'none';
+			}
+		}
+
+		var warnEl = document.getElementById('storageWarn');
+		if (warnEl) {
+			if (cardsInfo && cardsInfo.storage_ready === false) {
+				var warnDir = (cardsInfo && cardsInfo.store_dir) ? cardsInfo.store_dir : storeDir;
+				warnEl.textContent = I18N.storage_warn_prefix + ' (' + warnDir + ') ' + I18N.storage_warn_suffix;
+				warnEl.style.display = 'block';
+			} else {
+				warnEl.style.display = 'none';
+			}
+		}
+	}
+
 	window.onload = function readSMS() {
 
-			XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "readsim")%>', null,
+			initCardFilterUI();
+
+			XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "readsim")%>' + buildCardQuery(), null,
 			function(x, sim)
 			{
 			var vn = parseInt(sim.use) || 0;
@@ -78,130 +309,181 @@ tr:nth-child(odd) {background-color: var(--background-color-medium)}
 			var algo = "<%=algox%>";
 			var direct = "<%=directx%>";
 
-			if ( msgm == "0" ) {
+			function parseSmsTime(ts) {
+				if (!ts) return 0;
+				var ms = new Date(String(ts).replace(' ', 'T')).getTime();
+				return isNaN(ms) ? 0 : ms;
+			}
 
-			var array = <%=smscut%>;
-			var sortedData = array .sort((function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp) }));
-			var table = document.getElementById("smsTable");
-			var data = JSON.stringify(sortedData);
-			var json = JSON.parse(data);
+			function getDisplayTime(item) {
+				return item.timestamp_full || item.timestamp || "";
+			}
 
-			var x = <%=all%>;
-        		for (var d = 0; d < json.length; d++) {
+			var FWD_LABELS = {
+				sent: I18N.fwd_sent,
+				failed: I18N.fwd_failed,
+				pending: I18N.fwd_pending,
+				retry: I18N.fwd_retry,
+				inflight: I18N.fwd_inflight,
+				dryrun: I18N.fwd_dryrun,
+				skipped: I18N.fwd_skipped
+			};
+			var FWD_PRIO = {
+				sent: 5,
+				failed: 4,
+				skipped: 3,
+				retry: 2,
+				inflight: 1,
+				dryrun: 1,
+				pending: 0
+			};
 
-            					row = table.insertRow(-1);
-  						var cell1 = row.insertCell(0);
-  						var cell2 = row.insertCell(0);
-  						var cell3 = row.insertCell(0);
-  						var cell4 = row.insertCell(0);
-						cell4.innerHTML = "<input type='checkbox' name='smsn' id="+"btn"+json[d].index+" /><img src='<%=resource%>/icons/delsms.png'>"
- 				 		cell3.innerHTML = json[d].sender;
-  						cell2.innerHTML = json[d].timestamp;
-    						cell1.innerHTML = json[d].content;	
+			function renderSmsRows(json) {
+				var table = document.getElementById("smsTable");
+				for (var d = 0; d < json.length; d++) {
+					var row = table.insertRow(-1);
+					var cell1 = row.insertCell(0);
+					var cell2 = row.insertCell(0);
+					var cell3 = row.insertCell(0);
+					var cell4 = row.insertCell(0);
+					cell4.innerHTML = "<input type='checkbox' name='smsn' id="+"btn"+json[d].index+" /><img src='<%=resource%>/icons/delsms.png'>";
+					if (smsStorageMode === 'LOCAL' && currentCardFilter === 'all' && json[d].card_badge) {
+						var badge = document.createElement('span');
+						badge.className = 'sms-card-badge';
+						badge.textContent = json[d].card_badge;
+						cell3.appendChild(badge);
+						cell3.appendChild(document.createElement('br'));
+						cell3.appendChild(document.createTextNode(json[d].sender || ""));
+					} else {
+						cell3.textContent = json[d].sender || "";
+					}
+					cell2.appendChild(document.createTextNode(getDisplayTime(json[d])));
+					if (smsStorageMode === 'LOCAL' && json[d].fwd_state && FWD_LABELS[json[d].fwd_state]) {
+						cell2.appendChild(document.createElement('br'));
+						var fbadge = document.createElement('span');
+						fbadge.className = 'sms-fwd-badge sms-fwd-' + json[d].fwd_state;
+						fbadge.textContent = FWD_LABELS[json[d].fwd_state];
+						if (json[d].fwd_error) {
+							fbadge.title = json[d].fwd_error;
+						}
+						cell2.appendChild(fbadge);
+					}
+					cell1.textContent = json[d].content || "";
 				}
 			}
 
+			var array = <%=smscut%>;
+
+			if ( msgm == "0" ) {
+				var sortedData = array.slice().sort(function (a, b) {
+					var ta = parseSmsTime(getDisplayTime(a));
+					var tb = parseSmsTime(getDisplayTime(b));
+					if (tb !== ta) return tb - ta;
+					return (b.index || 0) - (a.index || 0);
+				});
+				renderSmsRows(sortedData);
+			}
+
 			if ( msgm == "1" ) {
+				// 3GPP UDH-compliant multipart merge: group by (sender, reference, total) within 15 min window
+				var chronological = array.slice().sort(function (a, b) {
+					var ta = parseSmsTime(getDisplayTime(a));
+					var tb = parseSmsTime(getDisplayTime(b));
+					if (ta !== tb) return ta - tb;
+					return (a.index || 0) - (b.index || 0);
+				});
 
-				if (algo == 'Simple') {
+				var groups = [];
+				var openGroups = Object.create(null);
+				var WINDOW_MS = 15 * 60 * 1000;
 
-					var array = <%=smscut%>;
-					var sortedData = array .sort((function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp) }));
-					var table = document.getElementById("smsTable");
+				for (var i = 0; i < chronological.length; i++) {
+					var item = chronological[i];
+					var total = Number(item.total);
+					var part = Number(item.part);
+					var hasUdh = total > 1 && part >= 1 && item.reference !== undefined && item.reference !== null;
+					var tsMs = parseSmsTime(getDisplayTime(item));
 
-					var MergeMySMS = sortedData;
-    					result = [];
-
-					MergeMySMS.forEach(function (o) {
-    					if (!this[o.sender]) {
-        				this[o.sender] = { index: o.index, sender: o.sender, timestamp: o.timestamp, part: o.part, total: o.total, content: o.content };
-        				result.push(this[o.sender]);
-        				return;
-    					}
-					if (this[o.sender].total == o.total && this[o.sender].part > 0) {
-    					this[o.sender].content += o.content;
-    					this[o.sender].index += '-' + o.index;}
-					else {
-					this[o.sender] = { index: o.index, sender: o.sender, timestamp: o.timestamp, part: o.part, total: o.total, content: o.content };
-        				result.push(this[o.sender]);
-        				return;
+					if (hasUdh) {
+						var key = String(item.card_id || "") + "\x1f" + String(item.sender || "") + "\x1f" + String(item.reference) + "\x1f" + String(total);
+						var cand = openGroups[key];
+						if (cand && (tsMs - cand.lastTsMs <= WINDOW_MS) && !cand.partsSeen[part]) {
+							cand.items.push(item);
+							cand.partsSeen[part] = true;
+							cand.lastTsMs = tsMs;
+						} else {
+							var grp = { items: [item], partsSeen: Object.create(null), lastTsMs: tsMs };
+							grp.partsSeen[part] = true;
+							groups.push(grp);
+							openGroups[key] = grp;
+						}
+					} else {
+						groups.push({ items: [item], partsSeen: Object.create(null), lastTsMs: tsMs });
 					}
-					}, Object.create(null));
-
-					var data = JSON.stringify(result);
-					var json = JSON.parse(data);
-
 				}
 
-				if (algo == 'Advanced') {
+				var merged = [];
+				var reverseParts = (algo === 'Advanced' && direct === 'End');
+				for (var g = 0; g < groups.length; g++) {
+					var items = groups[g].items.slice().sort(function (a, b) {
+						var pa = Number(a.part) || 0;
+						var pb = Number(b.part) || 0;
+						if (pa !== pb) return reverseParts ? (pb - pa) : (pa - pb);
+						return (a.index || 0) - (b.index || 0);
+					});
+					var first = items[0];
+					var content = "";
+					var indices = [];
+					var maxIdx = 0;
+					var sortTsMs = 0;
+					var displayTs = getDisplayTime(first);
+					var fwdState = "";
+					var fwdError = "";
+					var fwdBestPrio = -1;
 
-					var array = <%=smscut%>;
-					var table = document.getElementById("smsTable");
+					for (var j = 0; j < items.length; j++) {
+						content += (items[j].content || "");
+						indices.push(items[j].index);
+						if ((items[j].index || 0) > maxIdx) maxIdx = items[j].index || 0;
+						var tms = parseSmsTime(getDisplayTime(items[j]));
+						if (tms > sortTsMs) {
+							sortTsMs = tms;
+							displayTs = getDisplayTime(items[j]);
+						}
+						var fs = items[j].fwd_state || "";
+						if (fs) {
+							var fp = (fs in FWD_PRIO) ? FWD_PRIO[fs] : -1;
+							if (fp > fwdBestPrio) {
+								fwdBestPrio = fp;
+								fwdState = fs;
+								fwdError = items[j].fwd_error || "";
+							} else if (fp === fwdBestPrio && !fwdError && items[j].fwd_error) {
+								fwdError = items[j].fwd_error;
+							}
+						}
+					}
 
-    					result = [];
-
-												switch (direct) {
-  														case 'Start':
-    															var Data = array.sort((a, b) => {
-  																if (a.timestamp === b.timestamp && a.sender === b.sender) {
-    																	return a.part - b.part;
-  																} else if (a.timestamp === b.timestamp) {
-    																	return a.sender - b.sender;
-  																} else {
-    																	return a.timestamp.localeCompare(b.timestamp);
-  																}
-															});
-    															break;
-  														case 'End':
-    															var Data = array.sort((a, b) => {
-  																if (a.timestamp === b.timestamp && a.sender === b.sender) {
-    																	return b.part - a.part;
-  																} else if (a.timestamp === b.timestamp) {
-    																	return a.sender - b.sender;
-  																} else {
-    																	return a.timestamp.localeCompare(b.timestamp);
-  																}
-															});
-    															break;
-  														default:
-												}
-
-												var SortedSMS = Data.sort((function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp) }));
-
-												var combinedjson = {};
-
-												for (const parts of SortedSMS) {
-  													const { sender, timestamp, total, content, index } = parts;
-  													const key = `${sender}-${timestamp}-${total}`;
-  														if (combinedjson[key]) {
-  															combinedjson[key].content += content;
-  															combinedjson[key].index += '-'+index;
-  														} else {
-    															combinedjson[key] = { sender, timestamp, total, content, index };
-  															}
-														}
-												var result = Object.values(combinedjson);
-
-					var data = JSON.stringify(result);
-					var json = JSON.parse(data);
-
+					merged.push({
+						index: indices.join('-'),
+						card_id: first.card_id || "",
+						card_badge: first.card_badge || "",
+						sender: first.sender || "",
+						timestamp: first.timestamp || "",
+						timestamp_full: displayTs,
+						content: content,
+						fwd_state: fwdState,
+						fwd_error: fwdError,
+						_sortTsMs: sortTsMs,
+						_maxIdx: maxIdx
+					});
 				}
 
-			var x = <%=all%>;
-        		for (var d = 0; d < json.length; d++) {
+				merged.sort(function (a, b) {
+					if (b._sortTsMs !== a._sortTsMs) return b._sortTsMs - a._sortTsMs;
+					return b._maxIdx - a._maxIdx;
+				});
 
-            					row = table.insertRow(-1);
-  						var cell1 = row.insertCell(0);
-  						var cell2 = row.insertCell(0);
-  						var cell3 = row.insertCell(0);
-  						var cell4 = row.insertCell(0);
-						cell4.innerHTML = "<input type='checkbox' name='smsn' id="+"btn"+json[d].index+" /><img src='<%=resource%>/icons/delsms.png'>"
- 				 		cell3.innerHTML = json[d].sender;
-  						cell2.innerHTML = json[d].timestamp;
-    						cell1.innerHTML = json[d].content;
-				}
-
-
+				renderSmsRows(merged);
 			}
 
 	
@@ -223,18 +505,27 @@ function toggle(source) {
 
 function delete_new()
 {
-if (document.querySelectorAll('input[name="smsn"]:checked').length === document.querySelectorAll('input[name="smsn"]').length) {
+if (document.querySelectorAll('input[name="smsn"]').length > 0 && document.querySelectorAll('input[name="smsn"]:checked').length === document.querySelectorAll('input[name="smsn"]').length) {
 
-            	if (confirm("<%:Delete all the messages?%>")) {
-		var rowCount = smsTable.rows.length;
-		document.getElementById('usse').innerHTML = "0"  + " / " + <%=all%>;
-		for (var i = rowCount - 1; i > 0; i--) {
-            		smsTable.deleteRow(i);}
+		var delAllMsg = "<%:Delete all the messages?%>";
+		if (smsStorageMode === 'LOCAL') {
+			delAllMsg = (currentCardFilter === 'all')
+				? I18N.confirm_delete_all_sims
+				: I18N.confirm_delete_one_sim;
+		}
+		if (confirm(delAllMsg)) {
+		XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "delete_all")%>/' + buildCardQuery(), null,
 
-		XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "delete_all")%>/' , null,
-
-			function()
+			function(x)
 			{
+			if (!x || x.status !== 200) {
+				alert('Delete failed (HTTP ' + (x ? x.status : 'unknown') + ')');
+				return;
+			}
+			var rowCount = smsTable.rows.length;
+			for (var i = rowCount - 1; i > 0; i--) {
+				smsTable.deleteRow(i);
+			}
 			document.getElementById('usse').innerHTML = "0"  + " / " + <%=all%> + " " + '(0%)';
 			}
 		);
@@ -266,8 +557,12 @@ if (document.querySelectorAll('input[name="smsn"]:checked').length === document.
 
 		XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "delete_one")%>/' + smsindex, null,
 
-			function()
+			function(x)
 			{
+			if (!x || x.status !== 200) {
+				alert('Delete failed (HTTP ' + (x ? x.status : 'unknown') + ')');
+				return;
+			}
        			var table = document.getElementById("smsTable");
   			var index = 1;
   			while (index < table.rows.length) {
@@ -281,7 +576,7 @@ if (document.querySelectorAll('input[name="smsn"]:checked').length === document.
   			}
         		}
 
-		XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "readsim")%>', null,
+		XHR.get('<%=luci.dispatcher.build_url("admin", "modem", "sms", "readsim")%>' + buildCardQuery(), null,
 			function(x, sim)
 			{
 			var vn = parseInt(sim.use) || 0;
@@ -313,8 +608,13 @@ if (document.querySelectorAll('input[name="smsn"]:checked').length === document.
 	<div class="cbi-map-descr"><%:Web UI for receiveling messages via sms_tool. More information about the sms-tool on the%> <a href="https://eko.one.pl/?p=openwrt-sms_tool" target="_blank"><%:eko.one.pl forum%></a>.</div>
 	<p></p>
 	<h4><%:Received Messages%></h4>
+	<div id="storageWarn" class="alert-message warning" style="display:none; margin: 10px 0; padding: 10px; border: 1px solid #d9534f; background: rgba(217,83,79,0.12); color: #d9534f; font-weight: bold;"></div>
 	<div class="table" width="100%">
-	<div class="tr"><div class="td left" width="33%"><%:Messages store in%>:</div><div class="td left"><%=location%></div></div>
+	<div class="tr"><div class="td left" width="33%"><%:Messages store in%>:</div><div class="td left" id="storeLocation"><%=location%></div></div>
+	<% if smsmem == "LOCAL" then %>
+	<div class="tr"><div class="td left" width="33%"><%:SIM Card Filter%>:</div><div class="td left"><select id="cardFilter" onchange="onCardFilterChange(this.value)" style="min-width: 260px;"></select></div></div>
+	<div class="tr" id="fwdSummaryRow" style="display:none;"><div class="td left" width="33%"><%:SMS Forwarding%>:</div><div class="td left" id="fwdSummaryText"></div></div>
+	<% end %>
 	<div class="tr"><div class="td left" width="33%"><%:Messages (Inbox / Maximum)%>:</div><div class="td left" id="usse"></div></div>
 	</div>
 

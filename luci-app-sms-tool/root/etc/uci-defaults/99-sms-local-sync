@@ -1,0 +1,79 @@
+#!/bin/sh
+
+chmod +x /usr/bin/sms_local_store 2>/dev/null || true
+
+STORE_DIR=$(uci -q get sms_tool.general.store_dir)
+case "$STORE_DIR" in
+	/*) ;;
+	*) STORE_DIR=/etc/sms_store ;;
+esac
+
+mkdir -p /etc/crontabs
+touch /etc/crontabs/root
+
+# Only create STORE_DIR when not under /mnt or /media, or when an ancestor mountpoint is mounted.
+can_create_store_dir() {
+	case "$1" in
+		/mnt/*|/media/*)
+			cur="$1"
+			while [ "$cur" != "/mnt" ] && [ "$cur" != "/media" ] && [ "$cur" != "/" ]; do
+				if awk -v p="$cur" '$2 == p { found=1; exit } END { exit !found }' /proc/mounts 2>/dev/null; then
+					return 0
+				fi
+				cur="${cur%/*}"
+				[ -n "$cur" ] || break
+			done
+			return 1
+			;;
+		*)
+			return 0
+			;;
+	esac
+}
+
+if can_create_store_dir "$STORE_DIR"; then
+	mkdir -p "$STORE_DIR" 2>/dev/null
+fi
+
+if grep -q "/usr/bin/sms_local_store\.py" /etc/crontabs/root; then
+	sed -i 's|/usr/bin/sms_local_store\.py|/usr/bin/sms_local_store|g' /etc/crontabs/root
+	/etc/init.d/cron restart >/dev/null 2>&1 || true
+elif ! grep -q "/usr/bin/sms_local_store" /etc/crontabs/root; then
+	echo "* * * * * /usr/bin/sms_local_store sync --quiet" >> /etc/crontabs/root
+	/etc/init.d/cron restart >/dev/null 2>&1 || true
+fi
+
+# Seed missing SMS forwarding defaults (never overwrite user values).
+add_forward_default() {
+	uci -q get "sms_tool.general.$1" >/dev/null 2>&1 || uci -q set "sms_tool.general.$1=$2"
+}
+add_forward_default forward_enable 0
+add_forward_default forward_sendport ''
+add_forward_default forward_template '[{card}] Forwarded from {sender}: {content}'
+add_forward_default forward_max_per_run 3
+add_forward_default forward_max_per_hour 30
+add_forward_default forward_min_interval 3
+add_forward_default forward_retry_max 3
+add_forward_default forward_retry_backoff 120
+add_forward_default forward_merge_wait 180
+add_forward_default forward_max_parts 6
+add_forward_default forward_long_mode truncate
+add_forward_default forward_scope current
+add_forward_default forward_self_numbers ''
+add_forward_default forward_allow_senders ''
+add_forward_default forward_block_senders ''
+add_forward_default forward_dry_run 0
+uci -q commit sms_tool 2>/dev/null || true
+
+# Only the overlay backed locations are part of sysupgrade backups.
+case "$STORE_DIR" in
+	/etc/*|/root/*)
+		mkdir -p /lib/upgrade/keep.d
+		printf '%s/\n' "$STORE_DIR" > /lib/upgrade/keep.d/luci-app-sms-tool
+		;;
+	*)
+		rm -f /lib/upgrade/keep.d/luci-app-sms-tool
+		;;
+esac
+
+exit 0

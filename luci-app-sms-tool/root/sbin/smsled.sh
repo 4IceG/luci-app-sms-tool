@@ -5,8 +5,12 @@
 	DEV=$(uci -q get sms_tool.general.readport)
 	LEDX=$(uci -q get sms_tool.general.smsled)
 	MEM=$(uci -q get sms_tool.general.storage)
-	STX=$(sms_tool -s $MEM -d $DEV status | cut -c23-27)
-	SMS=$(echo $STX | tr -dc '0-9')
+	if [ "$MEM" = "LOCAL" ]; then
+		SMS=$(/usr/bin/sms_local_store count 2>/dev/null | tr -dc '0-9')
+	else
+		STX=$(sms_tool -s $MEM -d $DEV status | sed -n 's/.*used: *\([0-9]*\).*/\1/p')
+		SMS=$(echo $STX | tr -dc '0-9')
+	fi
 	SMSC=$(cat /etc/config/sms_count)
 	LEDT="/sys/class/leds/$LEDX/trigger"
 	LEDON="/sys/class/leds/$LEDX/delay_on"
