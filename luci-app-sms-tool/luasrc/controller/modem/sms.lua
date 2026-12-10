@@ -7,8 +7,6 @@
 	local sys = require "luci.sys"
 	local http = require "luci.http"
 	local dispatcher = require "luci.dispatcher"
-	local http = require "luci.http"
-	local sys = require "luci.sys"
 	local uci = require "luci.model.uci".cursor()
 
 module("luci.controller.modem.sms", package.seeall)
@@ -21,12 +19,13 @@ function index()
  	entry({"admin", "modem", "sms", "ussd"},template("modem/ussd"),translate("USSD Codes"), 30)
 	entry({"admin", "modem", "sms", "atcommands"},template("modem/atcommands"),translate("AT Commands"), 40)
 	entry({"admin", "modem", "sms", "smsconfig"},cbi("modem/smsconfig"),translate("Configuration"), 50)
-	entry({"admin", "modem", "sms", "delete_one"}, call("delete_sms", smsindex), nil).leaf = true
+	entry({"admin", "modem", "sms", "delete_one"}, call("delete_sms"), nil).leaf = true
 	entry({"admin", "modem", "sms", "delete_all"}, call("delete_all_sms"), nil).leaf = true
 	entry({"admin", "modem", "sms", "run_ussd"}, call("ussd"), nil).leaf = true
 	entry({"admin", "modem", "sms", "run_at"}, call("at"), nil).leaf = true
 	entry({"admin", "modem", "sms", "run_sms"}, call("sms"), nil).leaf = true
 	entry({"admin", "modem", "sms", "readsim"}, call("slots"), nil).leaf = true
+	entry({"admin", "modem", "sms", "cards"}, call("list_cards"), nil).leaf = true
 	entry({"admin", "modem", "sms", "countsms"}, call("count_sms"), nil).leaf = true
 	entry({"admin", "modem", "sms", "user_ussd"}, call("userussd"), nil).leaf = true
 	entry({"admin", "modem", "sms", "user_atc"}, call("useratc"), nil).leaf = true
@@ -34,17 +33,56 @@ function index()
 end
 
 
-function delete_sms(smsindex)
-local devv = tostring(uci:get("sms_tool", "general", "readport"))
-local s = smsindex
-for d in s:gmatch("%d+") do 
-	os.execute("sms_tool -d " .. devv .. " delete " .. d .. "")
+local function sanitize_card(val)
+	if type(val) == "string" and val:match("^[%w_%-]+$") then
+		return val
+	end
+	return nil
 end
+
+function list_cards()
+	local out = luci.util.exec("/usr/bin/sms_local_store cards 2>/dev/null")
+	if not out or out == "" then
+		out = "{}"
+	end
+	luci.http.prepare_content("application/json")
+	luci.http.write(out)
+end
+
+function delete_sms(smsindex)
+	local devv = tostring(uci:get("sms_tool", "general", "readport"))
+	local smsmem = tostring(uci:get("sms_tool", "general", "storage") or "LOCAL")
+	local s = tostring(smsindex or "")
+	if smsmem == "LOCAL" then
+		local ids = {}
+		for d in s:gmatch("%d+") do
+			ids[#ids + 1] = d
+		end
+		if #ids > 0 then
+			os.execute("/usr/bin/sms_local_store delete " .. table.concat(ids, " ") .. " >/dev/null 2>&1")
+		end
+	else
+		os.execute("sms_tool -s" .. smsmem .. " -d " .. devv .. " status >/dev/null 2>&1")
+		for d in s:gmatch("%d+") do
+			os.execute("sms_tool -d " .. devv .. " delete " .. d .. " >/dev/null 2>&1")
+		end
+	end
+	luci.http.prepare_content("application/json")
+	luci.http.write_json({ ok = true })
 end
 
 function delete_all_sms()
 	local devv = tostring(uci:get("sms_tool", "general", "readport"))
-	os.execute("sms_tool -d " .. devv .. " delete all")
+	local smsmem = tostring(uci:get("sms_tool", "general", "storage") or "LOCAL")
+	if smsmem == "LOCAL" then
+		local card = sanitize_card(http.formvalue("card")) or sanitize_card(uci:get("sms_tool", "general", "default_card_view")) or "current"
+		os.execute("/usr/bin/sms_local_store delete --card " .. card .. " all >/dev/null 2>&1")
+	else
+		os.execute("sms_tool -s" .. smsmem .. " -d " .. devv .. " status >/dev/null 2>&1")
+		os.execute("sms_tool -d " .. devv .. " delete all >/dev/null 2>&1")
+	end
+	luci.http.prepare_content("application/json")
+	luci.http.write_json({ ok = true })
 end
 
 function get_ussd()
@@ -126,13 +164,18 @@ function slots()
 	local dsled = tostring(uci:get("sms_tool", "general", "ledtype"))
 	local ln = tostring(uci:get("sms_tool", "general", "lednotify"))
 
-	local smsmem = tostring(uci:get("sms_tool", "general", "storage"))
+	local smsmem = tostring(uci:get("sms_tool", "general", "storage") or "LOCAL")
 
-	local statusb = luci.util.exec("sms_tool -s" .. smsmem .. " -d ".. devv .. " status")
-	local usex = string.sub (statusb, 23, 27)
-	local max = statusb:match('[^: ]+$')
-	sim["use"] = string.match(usex, '%d+')
-	local smscount = string.match(usex, '%d+')
+	local statusb
+	if smsmem == "LOCAL" then
+		local card = sanitize_card(http.formvalue("card")) or sanitize_card(uci:get("sms_tool", "general", "default_card_view")) or "current"
+		statusb = luci.util.exec("/usr/bin/sms_local_store status --card " .. card .. " 2>/dev/null")
+	else
+		statusb = luci.util.exec("sms_tool -s" .. smsmem .. " -d ".. devv .. " status 2>/dev/null")
+	end
+	local smscount = statusb:match("used:%s*(%d+)") or "0"
+	local maxval = statusb:match("total:%s*(%d+)") or "100"
+	sim["use"] = smscount
 	if ln == "1" then
       		luci.sys.call("echo " .. smscount .. " > /etc/config/sms_count")
 		if dsled == "S" then
@@ -142,7 +185,7 @@ function slots()
 		luci.sys.call("echo 0 > '/sys/class/leds/" .. led .. "/brightness'")
 		end
  	end
-	sim["all"] = string.match(max, '%d+')
+	sim["all"] = maxval
 	luci.http.prepare_content("application/json")
 	luci.http.write_json(sim)
 end
@@ -153,14 +196,19 @@ function count_sms()
     local cursor = luci.model.uci.cursor()
     if cursor:get("sms_tool", "general", "lednotify") == "1" then
         local devv = tostring(uci:get("sms_tool", "general", "readport"))
+        local smsmem = tostring(uci:get("sms_tool", "general", "storage") or "LOCAL")
 
-	 local smsmem = tostring(uci:get("sms_tool", "general", "storage"))
-
-        local statusb = luci.util.exec("sms_tool -s" .. smsmem .. " -d ".. devv .. " status")
-        local smsnum = string.sub (statusb, 23, 27)
-        local smscount = string.match(smsnum, '%d+')
+        local statusb
+        if smsmem == "LOCAL" then
+            statusb = luci.util.exec("/usr/bin/sms_local_store status 2>/dev/null")
+        else
+            statusb = luci.util.exec("sms_tool -s" .. smsmem .. " -d ".. devv .. " status 2>/dev/null")
+        end
+        local smscount = statusb:match("used:%s*(%d+)") or "0"
         os.execute("echo " .. smscount .. " > /etc/config/sms_count")
     end
+    luci.http.prepare_content("application/json")
+    luci.http.write_json({ ok = true })
 end
 
 
