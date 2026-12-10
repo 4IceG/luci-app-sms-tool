@@ -1,0 +1,20 @@
+#!/usr/bin/lua
+-- Local persistent multi-SIM SMS archive & modem sync bridge for OpenWrt sms-tool / LuCI.
+-- Thin CLI entrypoint over the internal Lua sms_store package (/usr/lib/lua/sms_store/).
+
+local script = arg and arg[0] or ""
+local dir = script:match("^(.*)/[^/]+$")
+if dir and dir ~= "" then
+	local sib = dir .. "/../lib/lua"
+	package.path = sib .. "/?.lua;" .. sib .. "/?/init.lua;" .. package.path
+end
+package.path = "/usr/lib/lua/?.lua;/usr/lib/lua/?/init.lua;" .. package.path
+
+local cli = require("sms_store.cli")
+local argv = {}
+if type(arg) == "table" then
+	for i = 1, #arg do
+		argv[i] = arg[i]
+	end
+end
+os.exit(cli.main(argv) or 0)
