@@ -306,3 +306,465 @@ msgstr "从头到尾（正序）"
 
 msgid "From end to beginning"
 msgstr "从尾到头（反向）"
+
+msgid "Forwarding Rules"
+msgstr "转发规则"
+
+msgid "Router local storage"
+msgstr "路由器本地存储"
+
+msgid "Local Archive Directory"
+msgstr "本地持久化目录"
+
+msgid "Directory for local SMS persistence on the router. Default is '/etc/sms_store'; you can move it to external storage (e.g. '/mnt/mmcblk1p1/sms_store'). Clicking 'Save & Apply' safely migrates existing per-SIM archives and aliases across filesystems, keeping the old data and configuration intact on failure."
+msgstr "路由器本地短信归档目录。默认 '/etc/sms_store'；可改到大容量分区（例如 '/mnt/mmcblk1p1/sms_store'）。点击『保存并应用』时会自动把旧目录的多卡归档与别名安全迁移到新目录，失败时原目录与配置均保持不变。"
+
+msgid "Local archive migration failed:"
+msgstr "本地持久化目录迁移失败："
+
+msgid "Primary key used to split per-SIM local archive files"
+msgstr "决定每张 SIM 卡本地归档文件的区分主键"
+
+msgid "One entry per line: 'ICCID(or card_id);Phone or label', saved to"
+msgstr "每行格式: 'ICCID(或卡ID);手机号或备注'，保存到"
+
+msgid "Useful for labeling SIM cards without a stored MSISDN."
+msgstr "用于给未写入本机号的 SIM 卡标注名称。"
+
+msgid "Per-SIM Storage Key"
+msgstr "本地分卡存储依据"
+
+msgid "By SIM ICCID (recommended, unique)"
+msgstr "按 SIM 卡 ICCID（推荐，唯一不冲突）"
+
+msgid "Prefer phone number (fallback to ICCID)"
+msgstr "优先按本机号码（读不到时回退 ICCID）"
+
+msgid "By active APN (fallback to ICCID)"
+msgstr "按当前 APN（读不到时回退 ICCID）"
+
+msgid "Default Inbox View"
+msgstr "收件箱默认视图"
+
+msgid "Default filter when opening Received Messages: active SIM only or all SIMs combined."
+msgstr "打开已收短信页面时默认显示当前插入的 SIM 卡还是全部卡混合。"
+
+msgid "Currently inserted SIM"
+msgstr "当前插入的 SIM 卡"
+
+msgid "All SIMs combined"
+msgstr "全部卡混合"
+
+msgid "SIM Card Aliases"
+msgstr "SIM 卡号码/别名备注"
+
+msgid "Enable SMS Forwarding"
+msgstr "启用短信转发"
+
+msgid "Forward newly received SMS to the target number configured for the active SIM (matched by ICCID). Disabled by default; enabling only forwards new incoming messages, not existing history."
+msgstr "按当前 SIM 卡（ICCID）匹配规则，把新收到的短信转发到该卡设定的手机号。默认关闭；启用后仅转发之后新收到的短信，不补发历史短信。"
+
+msgid "Use Forwarding Template"
+msgstr "启用转发内容模板"
+
+msgid "When enabled, wrap forwarded messages with the template below. Disable to forward the original message body directly (useful for diagnosing carrier content filtering)."
+msgstr "启用后按下方模板封装转发内容；关闭则直接转发原始短信正文（可用于排查运营商内容拦截）。"
+
+msgid "Forwarding Template"
+msgstr "转发内容模板"
+
+msgid "Placeholders: {card} alias, {sender} sender, {content} body, {time} timestamp, {index} local index, {iccid} ICCID. Default:"
+msgstr "可用占位符：{card} 卡别名、{sender} 发送方、{content} 正文、{time} 时间、{index} 本地序号、{iccid} ICCID。默认："
+
+msgid "Forwarding Send Port"
+msgstr "转发的发送端口"
+
+msgid "Leave empty to reuse the sending port configured in SMS Settings (sendport)."
+msgstr "留空表示使用「SMS 设置」里的发送端口（sendport）。"
+
+msgid "Forwarding Scope"
+msgstr "转发作用域"
+
+msgid "Active SIM only: forward only messages belonging to the currently inserted SIM (recommended to avoid sending Card A messages over Card B)."
+msgstr "仅当前卡：只转发当前插入卡的新短信（推荐，避免用 B 卡把 A 卡短信发出去）。"
+
+msgid "Currently inserted SIM only"
+msgstr "只转发当前插入的卡"
+
+msgid "Pending messages from all SIMs"
+msgstr "所有卡的待发短信"
+
+msgid "Long SMS Handling"
+msgstr "超长短信处理"
+
+msgid "truncate = merge and truncate to a single SMS (default); split = send as multipart SMS; skip = do not forward."
+msgstr "truncate = 合并后截断为一条短信（默认）；split = 允许多条分段发送；skip = 超长直接跳过。"
+
+msgid "Truncate to single SMS"
+msgstr "截断为一条短信"
+
+msgid "Split into multipart SMS (multi-part billing)"
+msgstr "分条发送（多条计费）"
+
+msgid "Skip long messages"
+msgstr "跳过不转发"
+
+msgid "Max Parts per Long SMS"
+msgstr "单条长短信最多分段数"
+
+msgid "Maximum SMS parts per logical message in split mode (excess is truncated to cap costs). Default: 6."
+msgstr "分条发送模式下，单条逻辑短信最多拆分的短信条数（超出部分截断以控制费用），默认 6。"
+
+msgid "Max Messages per Run"
+msgstr "每轮最多发送条数"
+
+msgid "Maximum messages forwarded per sync cycle (per minute) to limit lock duration and cost. Default: 3."
+msgstr "每次同步（每分钟）最多转发条数，控制锁占用与费用。默认 3。"
+
+msgid "Hourly Limit"
+msgstr "每小时上限"
+
+msgid "Maximum forwarded messages per hour (0 = unlimited). Default: 30."
+msgstr "每小时最多发送条数，0 表示不限制。默认 30。"
+
+msgid "Min Send Interval (s)"
+msgstr "最小发送间隔（秒）"
+
+msgid "Minimum delay in seconds between forwarded messages. Default: 3."
+msgstr "两条转发短信之间的最小间隔秒数，默认 3。"
+
+msgid "Max Retry Attempts"
+msgstr "失败重试次数"
+
+msgid "Maximum send attempts including the first try. Default: 3. Partially sent multipart messages are never auto-retried to avoid duplicate billing."
+msgstr "发送失败后的最大尝试次数（含首次），默认 3；部分分段已发出时不会自动重试，避免重复扣费。"
+
+msgid "Retry Backoff Base (s)"
+msgstr "重试退避基数（秒）"
+
+msgid "Exponential backoff: retry n waits backoff * 2^(n-1) seconds. Default: 120."
+msgstr "指数退避：第 n 次重试等待 backoff * 2^(n-1) 秒，默认 120。"
+
+msgid "Multipart Merge Wait (s)"
+msgstr "长短信合并等待（秒）"
+
+msgid "Maximum seconds to wait for remaining UDH parts before forwarding whatever parts have arrived. Default: 180."
+msgstr "多分片长短信等待其余分片到齐的最长秒数，默认 180；超时后按已有分片合并发送。"
+
+msgid "Additional Own Numbers"
+msgstr "额外本机号码"
+
+msgid "Comma-separated numbers used for loop detection (prevents re-forwarding echoed messages)."
+msgstr "逗号分隔，用于识别回环（防止模组回传的已发短信被重复转发）。"
+
+msgid "Sender Allowlist"
+msgstr "发送方白名单"
+
+msgid "Comma-separated keywords; when non-empty, only messages whose sender matches at least one keyword are forwarded."
+msgstr "逗号分隔的关键词；非空时只有发送方号码包含其中任一关键词的短信才转发。"
+
+msgid "Sender Blocklist"
+msgstr "发送方黑名单"
+
+msgid "Comma-separated keywords; messages whose sender matches any keyword are never forwarded."
+msgstr "逗号分隔的关键词；发送方号码包含任一关键词时永不转发。"
+
+msgid "Dry-Run Mode"
+msgstr "演练模式"
+
+msgid "Log forwarding actions without actually sending SMS; useful for testing rules and templates."
+msgstr "只写日志不真正发送，用于联调验证规则与模板。"
+
+msgid "Forwarding Status"
+msgstr "转发状态"
+
+msgid "(Unable to read forwarding status)"
+msgstr "（暂时无法读取转发状态）"
+
+msgid "Retry Failed"
+msgstr "失败重试"
+
+msgid "Re-queue failed forwarding entries and attempt immediately (up to 2 per click; remaining entries are handled by cron to avoid web timeout)."
+msgstr "把已失败（failed）的转发条目重新排队并立即尝试一次，每次最多处理 2 条（其余由定时任务继续发送，避免页面超时）。"
+
+msgid "Retry Failed Forwards"
+msgstr "重试失败转发"
+
+msgid "Forward retry result:"
+msgstr "转发重试结果："
+
+msgid "no output"
+msgstr "无输出"
+
+msgid "Leave empty to disable forwarding for this SIM; saved to section"
+msgstr "留空表示该卡不转发；保存后写入配置节"
+
+msgid "If 'Add Prefix to Phone Number' is enabled in SMS Settings, the configured country prefix is automatically prepended when forwarding non-short numbers without a prefix."
+msgstr "若“SMS设置”中已开启“为电话号码添加前缀”，转发未带前缀的非短号时会自动补齐已配置的国家/地区前缀。"
+
+msgid "(Currently disabled in UCI with enabled='0'; saving a number will re-enable it)"
+msgstr "（当前该规则在 UCI 中已禁用 enabled='0'；保存非空号码将重新启用）"
+
+msgid "Target phone number"
+msgstr "转发到的手机号"
+
+msgid "Invalid phone number (expected 5-20 digits, optional leading '+')"
+msgstr "手机号格式不正确（应为 5-20 位数字，可带 +）"
+
+msgid "Active SIM"
+msgstr "当前插入卡"
+
+msgid "Active SIM (not detected)"
+msgstr "当前插入卡（未检测到 SIM）"
+
+msgid "total"
+msgstr "共"
+
+msgid "View by single SIM"
+msgstr "按单张卡查看"
+
+msgid "Active"
+msgstr "当前"
+
+msgid "All SIMs"
+msgstr "全部卡混合"
+
+msgid "Target"
+msgstr "转发目标"
+
+msgid "Sent"
+msgstr "已转发"
+
+msgid "Pending"
+msgstr "待转发"
+
+msgid "Failed"
+msgstr "转发失败"
+
+msgid "Configure forwarding"
+msgstr "配置转发规则"
+
+msgid "Warning: The partition for local archive directory"
+msgstr "警告：本地持久化目录"
+
+msgid "is not mounted. Historical messages cannot be loaded; new incoming SMS remain in modem memory until mounted."
+msgstr "所在分区尚未挂载，当前无法读取历史归档；新收到的短信将暂存在模组内存中，待分区挂载后自动同步。"
+
+msgid "Forwarded"
+msgstr "已转发"
+
+msgid "Retry"
+msgstr "待重试"
+
+msgid "Sending"
+msgstr "发送中"
+
+msgid "Dry-run"
+msgstr "演练"
+
+msgid "Skipped"
+msgstr "已跳过"
+
+msgid "Delete ALL local SMS across ALL SIM cards?"
+msgstr "确定删除【全部 SIM 卡】的所有本地短信吗？"
+
+msgid "Delete ALL local SMS for the currently selected SIM card? (Other SIM cards will not be affected)"
+msgstr "确定删除【当前所选卡】的全部本地短信吗？（不会影响其他卡）"
+
+msgid "SIM Card Filter"
+msgstr "SIM 卡视图过滤"
+
+msgid "SMS Forwarding"
+msgstr "短信转发状态"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Phone/Modem failure."
+msgstr "手机/模组故障。"
+
+msgid "No connection to phone."
+msgstr "未连接到手机/模组。"
+
+msgid "Phone/Modem adapter link reserved."
+msgstr "手机/模组适配器链路已被占用。"
+
+msgid "Operation not allowed."
+msgstr "不允许执行此操作。"
+
+msgid "Operation not supported."
+msgstr "不支持此操作。"
+
+msgid "PH_SIM PIN required."
+msgstr "需要 PH_SIM PIN 码。"
+
+msgid "PH_FSIM PIN required."
+msgstr "需要 PH_FSIM PIN 码。"
+
+msgid "PH_FSIM PUK required."
+msgstr "需要 PH_FSIM PUK 码。"
+
+msgid "SIM not inserted."
+msgstr "未插入 SIM 卡。"
+
+msgid "SIM PIN required."
+msgstr "需要 SIM 卡 PIN 码。"
+
+msgid "SIM PUK required."
+msgstr "需要 SIM 卡 PUK 码。"
+
+msgid "SIM failure."
+msgstr "SIM 卡故障。"
+
+msgid "SIM busy."
+msgstr "SIM 卡忙。"
+
+msgid "SIM wrong."
+msgstr "SIM 卡无效。"
+
+msgid "Incorrect password."
+msgstr "密码错误。"
+
+msgid "SIM PIN2 required."
+msgstr "需要 SIM 卡 PIN2 码。"
+
+msgid "SIM PUK2 required."
+msgstr "需要 SIM 卡 PUK2 码。"
+
+msgid "Memory full."
+msgstr "存储空间已满。"
+
+msgid "Invalid index."
+msgstr "索引无效。"
+
+msgid "Not found."
+msgstr "未找到。"
+
+msgid "Memory failure."
+msgstr "存储故障。"
+
+msgid "Text string too long."
+msgstr "文本字符串过长。"
+
+msgid "Invalid characters in text string."
+msgstr "文本字符串包含无效字符。"
+
+msgid "Dial string too long."
+msgstr "拨号字符串过长。"
+
+msgid "Invalid characters in dial string."
+msgstr "拨号字符串包含无效字符。"
+
+msgid "No network service."
+msgstr "无网络服务。"
+
+msgid "Network timeout."
+msgstr "网络超时。"
+
+msgid "Network not allowed, emergency calls only."
+msgstr "网络不允许，仅限紧急呼叫。"
+
+msgid "Network personalization PIN required."
+msgstr "需要网络锁 PIN 码。"
+
+msgid "Network personalization PUK required."
+msgstr "需要网络锁 PUK 码。"
+
+msgid "Network subset personalization PIN required."
+msgstr "需要子网锁 PIN 码。"
+
+msgid "Network subset personalization PUK required."
+msgstr "需要子网锁 PUK 码。"
+
+msgid "Service provider personalization PIN required."
+msgstr "需要服务商锁 PIN 码。"
+
+msgid "Service provider personalization PUK required."
+msgstr "需要服务商锁 PUK 码。"
+
+msgid "Corporate personalization PIN required."
+msgstr "需要企业锁 PIN 码。"
+
+msgid "Corporate personalization PUK required."
+msgstr "需要企业锁 PUK 码。"
+
+msgid "PH-SIM PUK required."
+msgstr "需要 PH-SIM PUK 码。"
+
+msgid "Unknown error."
+msgstr "未知错误。"
+
+msgid "Illegal MS."
+msgstr "非法移动台（MS）。"
+
+msgid "Illegal ME."
+msgstr "非法移动设备（ME）。"
+
+msgid "GPRS services not allowed."
+msgstr "不允许使用 GPRS 服务。"
+
+msgid "PLMN not allowed."
+msgstr "不允许接入该 PLMN 网络。"
+
+msgid "Location area not allowed."
+msgstr "不允许接入该位置区。"
+
+msgid "Roaming not allowed in this location area."
+msgstr "当前位置区不允许漫游。"
+
+msgid "Operation temporary not allowed."
+msgstr "操作暂时不被允许。"
+
+msgid "Service operation not supported."
+msgstr "不支持该服务操作。"
+
+msgid "Requested service option not subscribed."
+msgstr "未订阅所请求的服务选项。"
+
+msgid "Service option temporary out of order."
+msgstr "服务选项暂时不可用。"
+
+msgid "Unspecified GPRS error."
+msgstr "未指定的 GPRS 错误。"
+
+msgid "PDP authentication failure."
+msgstr "PDP 认证失败。"
+
+msgid "Invalid mobile class."
+msgstr "无效的移动设备类别。"
+
+msgid "Operation temporarily not allowed."
+msgstr "操作暂时不被允许。"
+
+msgid "Call barred."
+msgstr "呼叫受限。"
+
+msgid "Phone/Modem is busy."
+msgstr "手机/模组忙。"
+
+msgid "User abort."
+msgstr "用户中止。"
+
+msgid "Invalid dial string."
+msgstr "无效的拨号字符串。"
+
+msgid "SS not executed."
+msgstr "补充业务（SS）未执行。"
+
+msgid "SIM Blocked."
+msgstr "SIM 卡已被锁定。"
+
+msgid "Invalid block."
+msgstr "无效的数据块。"
+
+msgid "Please wait, and retry your selection later (Specific Modem Sierra)."
+msgstr "请稍候并重试您的选择（Sierra 模组专用）。"
+
+msgid "Location update failure – emergency calls only (Specific Modem Sierra)."
+msgstr "位置更新失败——仅限紧急呼叫（Sierra 模组专用）。"
+
+msgid "Selection failure – emergency calls only (Specific Modem Sierra)."
+msgstr "选网失败——仅限紧急呼叫（Sierra 模组专用）。"
+
+msgid "SIM powered down."
+msgstr "SIM 卡已断电。"

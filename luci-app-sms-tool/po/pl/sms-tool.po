@@ -309,3 +309,465 @@ msgstr "Od początku do końca"
 
 msgid "From end to beginning"
 msgstr "Od końca do początku"
+
+msgid "Forwarding Rules"
+msgstr "Reguły przekazywania"
+
+msgid "Router local storage"
+msgstr "Lokalna pamięć routera"
+
+msgid "Local Archive Directory"
+msgstr "Katalog lokalnego archiwum"
+
+msgid "Directory for local SMS persistence on the router. Default is '/etc/sms_store'; you can move it to external storage (e.g. '/mnt/mmcblk1p1/sms_store'). Clicking 'Save & Apply' safely migrates existing per-SIM archives and aliases across filesystems, keeping the old data and configuration intact on failure."
+msgstr "Katalog lokalnego przechowywania wiadomości SMS na routerze. Domyślnie '/etc/sms_store'; można go przenieść na pamięć zewnętrzną (np. '/mnt/mmcblk1p1/sms_store'). Kliknięcie 'Zapisz i zastosuj' bezpiecznie przeniesie archiwa kart SIM i aliasy między systemami plików, zachowując stare dane i konfigurację w razie błędu."
+
+msgid "Local archive migration failed:"
+msgstr "Migracja lokalnego archiwum nie powiodła się:"
+
+msgid "Primary key used to split per-SIM local archive files"
+msgstr "Klucz główny używany do rozdzielania lokalnych plików archiwum dla poszczególnych kart SIM"
+
+msgid "One entry per line: 'ICCID(or card_id);Phone or label', saved to"
+msgstr "Jeden wpis w wierszu: 'ICCID(lub card_id);Numer lub etykieta', zapisywany w"
+
+msgid "Useful for labeling SIM cards without a stored MSISDN."
+msgstr "Przydatne do opisywania kart SIM bez zapisanego numeru MSISDN."
+
+msgid "Per-SIM Storage Key"
+msgstr "Klucz podziału archiwum SIM"
+
+msgid "By SIM ICCID (recommended, unique)"
+msgstr "Według ICCID karty SIM (zalecane, unikalne)"
+
+msgid "Prefer phone number (fallback to ICCID)"
+msgstr "Preferuj numer telefonu (z powrotem do ICCID)"
+
+msgid "By active APN (fallback to ICCID)"
+msgstr "Według aktywnego APN (z powrotem do ICCID)"
+
+msgid "Default Inbox View"
+msgstr "Domyślny widok skrzynki odbiorczej"
+
+msgid "Default filter when opening Received Messages: active SIM only or all SIMs combined."
+msgstr "Domyślny filtr po otwarciu Odebranych wiadomości: tylko aktywna karta SIM lub wszystkie karty razem."
+
+msgid "Currently inserted SIM"
+msgstr "Aktualnie włożona karta SIM"
+
+msgid "All SIMs combined"
+msgstr "Wszystkie karty SIM razem"
+
+msgid "SIM Card Aliases"
+msgstr "Aliasy kart SIM"
+
+msgid "Enable SMS Forwarding"
+msgstr "Włącz przekazywanie SMS"
+
+msgid "Forward newly received SMS to the target number configured for the active SIM (matched by ICCID). Disabled by default; enabling only forwards new incoming messages, not existing history."
+msgstr "Przekazuj nowo odebrane SMS-y na numer docelowy skonfigurowany dla aktywnej karty SIM (dopasowanie po ICCID). Domyślnie wyłączone; włączenie dotyczy wyłącznie nowych wiadomości, bez archiwalnych."
+
+msgid "Use Forwarding Template"
+msgstr "Użyj szablonu przekazywania"
+
+msgid "When enabled, wrap forwarded messages with the template below. Disable to forward the original message body directly (useful for diagnosing carrier content filtering)."
+msgstr "Po włączeniu przekazywane wiadomości są formatowane według poniższego szablonu. Wyłącz, aby przekazywać oryginalną treść bezpośrednio (przydatne przy diagnozowaniu filtrowania treści przez operatora)."
+
+msgid "Forwarding Template"
+msgstr "Szablon przekazywania"
+
+msgid "Placeholders: {card} alias, {sender} sender, {content} body, {time} timestamp, {index} local index, {iccid} ICCID. Default:"
+msgstr "Zmienne: {card} alias, {sender} nadawca, {content} treść, {time} czas, {index} lokalny indeks, {iccid} ICCID. Domyślnie:"
+
+msgid "Forwarding Send Port"
+msgstr "Port wysyłania dla przekazywania"
+
+msgid "Leave empty to reuse the sending port configured in SMS Settings (sendport)."
+msgstr "Pozostaw puste, aby użyć portu wysyłania z zakładki Ustawienia SMS (sendport)."
+
+msgid "Forwarding Scope"
+msgstr "Zakres przekazywania"
+
+msgid "Active SIM only: forward only messages belonging to the currently inserted SIM (recommended to avoid sending Card A messages over Card B)."
+msgstr "Tylko aktywna SIM: przekazuj wyłącznie wiadomości należące do aktualnie włożonej karty SIM (zalecane, aby nie wysyłać SMS-ów karty A przez kartę B)."
+
+msgid "Currently inserted SIM only"
+msgstr "Tylko aktualnie włożona karta SIM"
+
+msgid "Pending messages from all SIMs"
+msgstr "Oczekujące wiadomości ze wszystkich kart SIM"
+
+msgid "Long SMS Handling"
+msgstr "Obsługa długich SMS-ów"
+
+msgid "truncate = merge and truncate to a single SMS (default); split = send as multipart SMS; skip = do not forward."
+msgstr "truncate = scal i skróć do jednego SMS-a (domyślnie); split = wyślij jako wieloczęściowy SMS; skip = nie przekazuj."
+
+msgid "Truncate to single SMS"
+msgstr "Skróć do jednego SMS-a"
+
+msgid "Split into multipart SMS (multi-part billing)"
+msgstr "Podziel na wieloczęściowy SMS (naliczanie za każdą część)"
+
+msgid "Skip long messages"
+msgstr "Pomiń długie wiadomości"
+
+msgid "Max Parts per Long SMS"
+msgstr "Maks. liczba części długiego SMS-a"
+
+msgid "Maximum SMS parts per logical message in split mode (excess is truncated to cap costs). Default: 6."
+msgstr "Maksymalna liczba części SMS na jedną wiadomość w trybie podziału (nadmiar jest ucinany dla ograniczenia kosztów). Domyślnie: 6."
+
+msgid "Max Messages per Run"
+msgstr "Maks. wiadomości na uruchomienie"
+
+msgid "Maximum messages forwarded per sync cycle (per minute) to limit lock duration and cost. Default: 3."
+msgstr "Maksymalna liczba wiadomości przekazywanych w jednym cyklu synchronizacji (co minutę), aby ograniczyć czas blokady i koszty. Domyślnie: 3."
+
+msgid "Hourly Limit"
+msgstr "Limit godzinowy"
+
+msgid "Maximum forwarded messages per hour (0 = unlimited). Default: 30."
+msgstr "Maksymalna liczba przekazywanych wiadomości na godzinę (0 = bez limitu). Domyślnie: 30."
+
+msgid "Min Send Interval (s)"
+msgstr "Min. odstęp wysyłania (s)"
+
+msgid "Minimum delay in seconds between forwarded messages. Default: 3."
+msgstr "Minimalne opóźnienie w sekundach między kolejnymi przekazywanymi wiadomościami. Domyślnie: 3."
+
+msgid "Max Retry Attempts"
+msgstr "Maks. liczba ponowień"
+
+msgid "Maximum send attempts including the first try. Default: 3. Partially sent multipart messages are never auto-retried to avoid duplicate billing."
+msgstr "Maksymalna liczba prób wysłania (łącznie z pierwszą). Domyślnie: 3. Częściowo wysłane SMS-y wieloczęściowe nie są automatycznie ponawiane, aby uniknąć podwójnych opłat."
+
+msgid "Retry Backoff Base (s)"
+msgstr "Baza opóźnienia ponowień (s)"
+
+msgid "Exponential backoff: retry n waits backoff * 2^(n-1) seconds. Default: 120."
+msgstr "Wykładnicze opóźnienie: próba n czeka backoff * 2^(n-1) sekund. Domyślnie: 120."
+
+msgid "Multipart Merge Wait (s)"
+msgstr "Czas oczekiwania na scalenie (s)"
+
+msgid "Maximum seconds to wait for remaining UDH parts before forwarding whatever parts have arrived. Default: 180."
+msgstr "Maksymalny czas oczekiwania w sekundach na pozostałe części UDH przed przekazaniem już odebranych fragmentów. Domyślnie: 180."
+
+msgid "Additional Own Numbers"
+msgstr "Dodatkowe numery własne"
+
+msgid "Comma-separated numbers used for loop detection (prevents re-forwarding echoed messages)."
+msgstr "Numery oddzielone przecinkami do wykrywania pętli (zapobiega ponownemu przekazywaniu odbitych wiadomości)."
+
+msgid "Sender Allowlist"
+msgstr "Biała lista nadawców"
+
+msgid "Comma-separated keywords; when non-empty, only messages whose sender matches at least one keyword are forwarded."
+msgstr "Słowa kluczowe oddzielone przecinkami; gdy niepuste, przekazywane są tylko wiadomości od nadawców pasujących do co najmniej jednego słowa."
+
+msgid "Sender Blocklist"
+msgstr "Czarna lista nadawców"
+
+msgid "Comma-separated keywords; messages whose sender matches any keyword are never forwarded."
+msgstr "Słowa kluczowe oddzielone przecinkami; wiadomości od nadawców pasujących do dowolnego słowa nigdy nie są przekazywane."
+
+msgid "Dry-Run Mode"
+msgstr "Tryb testowy (bez wysyłania)"
+
+msgid "Log forwarding actions without actually sending SMS; useful for testing rules and templates."
+msgstr "Zapisuj akcje przekazywania w logach bez faktycznego wysyłania SMS-ów; przydatne do testowania reguł i szablonów."
+
+msgid "Forwarding Status"
+msgstr "Status przekazywania"
+
+msgid "(Unable to read forwarding status)"
+msgstr "(Nie można odczytać statusu przekazywania)"
+
+msgid "Retry Failed"
+msgstr "Ponów nieudane"
+
+msgid "Re-queue failed forwarding entries and attempt immediately (up to 2 per click; remaining entries are handled by cron to avoid web timeout)."
+msgstr "Ponownie zakolejkuj nieudane wpisy przekazywania i spróbuj natychmiast (maks. 2 na kliknięcie; pozostałe obsłuży cron, aby uniknąć przekroczenia limitu czasu strony)."
+
+msgid "Retry Failed Forwards"
+msgstr "Ponów nieudane przekazywania"
+
+msgid "Forward retry result:"
+msgstr "Wynik ponowienia przekazywania:"
+
+msgid "no output"
+msgstr "brak danych wyjściowych"
+
+msgid "Leave empty to disable forwarding for this SIM; saved to section"
+msgstr "Pozostaw puste, aby wyłączyć przekazywanie dla tej karty SIM; zapisywane w sekcji"
+
+msgid "If 'Add Prefix to Phone Number' is enabled in SMS Settings, the configured country prefix is automatically prepended when forwarding non-short numbers without a prefix."
+msgstr "Jeśli w sekcji 'Ustawienia dla wiadomości SMS' włączono 'Dodaj prefiks do numeru telefonu', skonfigurowany prefiks kraju jest automatycznie dodawany podczas przekazywania na numery (poza krótkimi) bez prefiksu."
+
+msgid "(Currently disabled in UCI with enabled='0'; saving a number will re-enable it)"
+msgstr "(Obecnie wyłączone w UCI przez enabled='0'; zapisanie numeru ponownie je włączy)"
+
+msgid "Target phone number"
+msgstr "Docelowy numer telefonu"
+
+msgid "Invalid phone number (expected 5-20 digits, optional leading '+')"
+msgstr "Nieprawidłowy numer telefonu (wymagane 5-20 cyfr, opcjonalnie znak '+' na początku)"
+
+msgid "Active SIM"
+msgstr "Aktywna SIM"
+
+msgid "Active SIM (not detected)"
+msgstr "Aktywna SIM (nie wykryto)"
+
+msgid "total"
+msgstr "łącznie"
+
+msgid "View by single SIM"
+msgstr "Widok pojedynczej karty SIM"
+
+msgid "Active"
+msgstr "Aktywna"
+
+msgid "All SIMs"
+msgstr "Wszystkie SIM"
+
+msgid "Target"
+msgstr "Cel"
+
+msgid "Sent"
+msgstr "Wysłano"
+
+msgid "Pending"
+msgstr "Oczekujące"
+
+msgid "Failed"
+msgstr "Nieudane"
+
+msgid "Configure forwarding"
+msgstr "Konfiguruj przekazywanie"
+
+msgid "Warning: The partition for local archive directory"
+msgstr "Ostrzeżenie: partycja dla katalogu lokalnego archiwum"
+
+msgid "is not mounted. Historical messages cannot be loaded; new incoming SMS remain in modem memory until mounted."
+msgstr "nie jest zamontowana. Nie można odczytać historii wiadomości; nowe przychodzące SMS-y pozostaną w pamięci modemu do czasu zamontowania."
+
+msgid "Forwarded"
+msgstr "Przekazano"
+
+msgid "Retry"
+msgstr "Ponowienie"
+
+msgid "Sending"
+msgstr "Wysyłanie"
+
+msgid "Dry-run"
+msgstr "Testowo"
+
+msgid "Skipped"
+msgstr "Pominięto"
+
+msgid "Delete ALL local SMS across ALL SIM cards?"
+msgstr "Usunąć WSZYSTKIE lokalne SMS-y ze WSZYSTKICH kart SIM?"
+
+msgid "Delete ALL local SMS for the currently selected SIM card? (Other SIM cards will not be affected)"
+msgstr "Usunąć WSZYSTKIE lokalne SMS-y dla wybranej karty SIM? (Pozostałe karty SIM pozostaną nienaruszone)"
+
+msgid "SIM Card Filter"
+msgstr "Filtr karty SIM"
+
+msgid "SMS Forwarding"
+msgstr "Przekazywanie SMS"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Phone/Modem failure."
+msgstr "Awaria telefonu/modemu."
+
+msgid "No connection to phone."
+msgstr "Brak połączenia z telefonem."
+
+msgid "Phone/Modem adapter link reserved."
+msgstr "Łącze adaptera telefonu/modemu jest zarezerwowane."
+
+msgid "Operation not allowed."
+msgstr "Operacja niedozwolona."
+
+msgid "Operation not supported."
+msgstr "Operacja nieobsługiwana."
+
+msgid "PH_SIM PIN required."
+msgstr "Wymagany kod PH_SIM PIN."
+
+msgid "PH_FSIM PIN required."
+msgstr "Wymagany kod PH_FSIM PIN."
+
+msgid "PH_FSIM PUK required."
+msgstr "Wymagany kod PH_FSIM PUK."
+
+msgid "SIM not inserted."
+msgstr "Brak karty SIM."
+
+msgid "SIM PIN required."
+msgstr "Wymagany kod PIN karty SIM."
+
+msgid "SIM PUK required."
+msgstr "Wymagany kod PUK karty SIM."
+
+msgid "SIM failure."
+msgstr "Błąd karty SIM."
+
+msgid "SIM busy."
+msgstr "Karta SIM jest zajęta."
+
+msgid "SIM wrong."
+msgstr "Nieprawidłowa karta SIM."
+
+msgid "Incorrect password."
+msgstr "Nieprawidłowe hasło."
+
+msgid "SIM PIN2 required."
+msgstr "Wymagany kod PIN2 karty SIM."
+
+msgid "SIM PUK2 required."
+msgstr "Wymagany kod PUK2 karty SIM."
+
+msgid "Memory full."
+msgstr "Pamięć pełna."
+
+msgid "Invalid index."
+msgstr "Nieprawidłowy indeks."
+
+msgid "Not found."
+msgstr "Nie znaleziono."
+
+msgid "Memory failure."
+msgstr "Błąd pamięci."
+
+msgid "Text string too long."
+msgstr "Ciąg tekstowy jest zbyt długi."
+
+msgid "Invalid characters in text string."
+msgstr "Nieprawidłowe znaki w ciągu tekstowym."
+
+msgid "Dial string too long."
+msgstr "Ciąg wybierania jest zbyt długi."
+
+msgid "Invalid characters in dial string."
+msgstr "Nieprawidłowe znaki w ciągu wybierania."
+
+msgid "No network service."
+msgstr "Brak usługi sieciowej."
+
+msgid "Network timeout."
+msgstr "Przekroczono limit czasu sieci."
+
+msgid "Network not allowed, emergency calls only."
+msgstr "Sieć niedozwolona, tylko połączenia alarmowe."
+
+msgid "Network personalization PIN required."
+msgstr "Wymagany kod PIN personalizacji sieci."
+
+msgid "Network personalization PUK required."
+msgstr "Wymagany kod PUK personalizacji sieci."
+
+msgid "Network subset personalization PIN required."
+msgstr "Wymagany kod PIN personalizacji podsieci."
+
+msgid "Network subset personalization PUK required."
+msgstr "Wymagany kod PUK personalizacji podsieci."
+
+msgid "Service provider personalization PIN required."
+msgstr "Wymagany kod PIN personalizacji dostawcy usług."
+
+msgid "Service provider personalization PUK required."
+msgstr "Wymagany kod PUK personalizacji dostawcy usług."
+
+msgid "Corporate personalization PIN required."
+msgstr "Wymagany kod PIN personalizacji firmowej."
+
+msgid "Corporate personalization PUK required."
+msgstr "Wymagany kod PUK personalizacji firmowej."
+
+msgid "PH-SIM PUK required."
+msgstr "Wymagany kod PH-SIM PUK."
+
+msgid "Unknown error."
+msgstr "Nieznany błąd."
+
+msgid "Illegal MS."
+msgstr "Nielegalna stacja ruchoma (MS)."
+
+msgid "Illegal ME."
+msgstr "Nielegalne urządzenie ruchome (ME)."
+
+msgid "GPRS services not allowed."
+msgstr "Usługi GPRS niedozwolone."
+
+msgid "PLMN not allowed."
+msgstr "Sieć PLMN niedozwolona."
+
+msgid "Location area not allowed."
+msgstr "Obszar lokalizacji niedozwolony."
+
+msgid "Roaming not allowed in this location area."
+msgstr "Roaming niedozwolony w tym obszarze lokalizacji."
+
+msgid "Operation temporary not allowed."
+msgstr "Operacja tymczasowo niedozwolona."
+
+msgid "Service operation not supported."
+msgstr "Operacja usługi nieobsługiwana."
+
+msgid "Requested service option not subscribed."
+msgstr "Żądana opcja usługi nie jest subskrybowana."
+
+msgid "Service option temporary out of order."
+msgstr "Opcja usługi tymczasowo niedostępna."
+
+msgid "Unspecified GPRS error."
+msgstr "Nieokreślony błąd GPRS."
+
+msgid "PDP authentication failure."
+msgstr "Błąd uwierzytelniania PDP."
+
+msgid "Invalid mobile class."
+msgstr "Nieprawidłowa klasa urządzenia mobilnego."
+
+msgid "Operation temporarily not allowed."
+msgstr "Operacja tymczasowo niedozwolona."
+
+msgid "Call barred."
+msgstr "Połączenie zablokowane."
+
+msgid "Phone/Modem is busy."
+msgstr "Telefon/modem jest zajęty."
+
+msgid "User abort."
+msgstr "Przerwano przez użytkownika."
+
+msgid "Invalid dial string."
+msgstr "Nieprawidłowy ciąg wybierania."
+
+msgid "SS not executed."
+msgstr "Usługa dodatkowa (SS) nie została wykonana."
+
+msgid "SIM Blocked."
+msgstr "Karta SIM zablokowana."
+
+msgid "Invalid block."
+msgstr "Nieprawidłowy blok."
+
+msgid "Please wait, and retry your selection later (Specific Modem Sierra)."
+msgstr "Proszę poczekać i ponowić wybór później (modem Sierra)."
+
+msgid "Location update failure – emergency calls only (Specific Modem Sierra)."
+msgstr "Błąd aktualizacji lokalizacji – tylko połączenia alarmowe (modem Sierra)."
+
+msgid "Selection failure – emergency calls only (Specific Modem Sierra)."
+msgstr "Błąd wyboru sieci – tylko połączenia alarmowe (modem Sierra)."
+
+msgid "SIM powered down."
+msgstr "Karta SIM wyłączona."
